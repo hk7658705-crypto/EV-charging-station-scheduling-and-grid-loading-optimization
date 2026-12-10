@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EV Charging Station Scheduling and Grid Loading Optimization | Virtual Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/algorithms/common.js" defer></script>
+  <script src="js/algorithms/uncontrolled.js" defer></script>
+  <script src="js/algorithms/fcfs.js" defer></script>
+  <script src="js/algorithms/tou.js" defer></script>
+  <script src="js/algorithms/optimized.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Top Virtual Labs Header -->
+  <header class="vl-header">
+    <div class="vl-header-inner">
+      <button id="menuToggleBtn" class="vl-hamburger" type="button" aria-label="Toggle Navigation Menu" aria-expanded="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="vl-brand">
+        <div class="vl-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44">
+            <circle cx="24" cy="24" r="22" fill="#3a8fc1" />
+            <circle cx="24" cy="24" r="17" fill="#ffffff" />
+            <path d="M26 10 L16 26 H23 L21 38 L32 22 H25 Z" fill="#f26a00" />
+          </svg>
+        </div>
+        <div class="vl-brand-text">
+          <span class="vl-brand-title">Virtual Labs</span>
+          <span class="vl-brand-tagline">An MoE Govt of India Initiative</span>
+        </div>
+      </div>
+
+      <div class="vl-header-badge">
+        <span>Smart Grid &amp; EV Lab</span>
+      </div>
+    </div>
+    <div class="vl-orange-bar"></div>
+  </header>
+
+  <!-- Breadcrumb Bar -->
+  <nav class="vl-breadcrumb-bar" aria-label="Breadcrumb">
+    <div class="vl-breadcrumb">
+      <span>Electrical Sciences</span>
+      <span class="vl-sep">&gt;</span>
+      <span>Smart Grid &amp; Electric Vehicles</span>
+      <span class="vl-sep">&gt;</span>
+      <span class="vl-crumb-current">Experiments</span>
+    </div>
+  </nav>
+
+  <!-- Main Two-Column Virtual Labs Workspace -->
+  <div class="vl-layout" id="vlLayout">
+    <!-- Left Sidebar Navigation -->
+    <aside class="vl-sidebar" id="vlSidebar" aria-label="Experiment Sections">
+      <ul class="vl-nav-list" role="tablist">
+        <li><button class="vl-nav-btn active" data-tab="aim" role="tab" aria-selected="true">Aim</button></li>
+        <li><button class="vl-nav-btn" data-tab="theory" role="tab" aria-selected="false">Theory</button></li>
+        <li><button class="vl-nav-btn" data-tab="pretest" role="tab" aria-selected="false">Pretest</button></li>
+        <li><button class="vl-nav-btn" data-tab="procedure" role="tab" aria-selected="false">Procedure</button></li>
+        <li><button class="vl-nav-btn" data-tab="simulation" role="tab" aria-selected="false">Simulation</button></li>
+        <li><button class="vl-nav-btn" data-tab="posttest" role="tab" aria-selected="false">Posttest</button></li>
+        <li><button class="vl-nav-btn" data-tab="references" role="tab" aria-selected="false">References</button></li>
+        <li><button class="vl-nav-btn" data-tab="feedback" role="tab" aria-selected="false">Feedback</button></li>
+      </ul>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div class="vl-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Right Main Content Area -->
+    <main class="vl-content" id="vlContent">
+      <div class="vl-title-header">
+        <h1 class="vl-experiment-title">EV Charging Station Scheduling and Grid Loading Optimization</h1>
+      </div>
+      <hr class="vl-title-divider" />
+
+      <!-- ==================== TAB 1: AIM ==================== -->
+      <section id="tab-aim" class="vl-tab-panel active" role="tabpanel">
+        <h2 class="vl-section-heading">Aim</h2>
+        <div class="vl-aim-box">
+          <p>
+            To schedule the charging of multiple Electric Vehicles (EVs) at a charging station and optimize grid loading by reducing peak demand, flattening the load curve and minimizing charging cost.
+          </p>
+        </div>
+
+        <h3 class="vl-sub-heading">Learning Objectives</h3>
+        <ul class="vl-list">
+          <li><strong>Analyze Grid Impacts:</strong> Understand how uncoordinated EV charging creates peak-on-peak demand, transformer overloading, voltage drops, and elevated distribution losses on residential, commercial, and industrial feeders.</li>
+          <li><strong>Model Charging Constraints:</strong> Formulate EV charging scheduling with realistic electrical and operational constraints including charger power limits, port availability, transformer thermal limits, battery capacity, charging efficiency, and arrival/departure windows.</li>
+          <li><strong>Compare Scheduling Strategies:</strong> Evaluate and contrast Uncontrolled (Immediate), First-Come-First-Served (FCFS), Time-of-Use (ToU) tariff-aware, and Smart Optimized (Valley-Filling) charging algorithms.</li>
+          <li><strong>Quantify Power System Metrics:</strong> Compute and interpret key grid performance indicators including Peak Load (kW), Peak Reduction (%), Load Factor, Charging Cost (₹), Waiting Time, and EV Completion Rate (%).</li>
+          <li><strong>Design Cost-Effective Operation:</strong> Demonstrate how Time-of-Use tariffs and valley-filling optimization flatten the 24-hour load profile while fulfilling user State of Charge (SOC) requirements.</li>
+        </ul>
+      </section>
+
+      <!-- ==================== TAB 2: THEORY ==================== -->
+      <section id="tab-theory" class="vl-tab-panel" role="tabpanel">
+        <h2 class="vl-section-heading">Theory</h2>
+
+        <article class="vl-theory-article">
+          <h3>1. Introduction to Electric Vehicles &amp; Adoption Growth</h3>
+          <p>
+            Electric Vehicles (EVs) are rapidly transforming road transportation as countries pursue decarbonization, reduced tailpipe emissions, and lower petroleum import dependence. Driven by declining lithium-ion battery costs, improved driving ranges, and national initiatives such as India’s <strong>FAME-II</strong> (Faster Adoption and Manufacturing of Electric Vehicles) and the <strong>PM E-DRIVE</strong> scheme, EV penetration across two-wheelers, passenger cars, and commercial fleets is growing exponentially.
+          </p>
+          <p>
+            While EVs offer clean mobility, they also introduce significant concentrated electrical loads onto low-voltage and medium-voltage distribution networks. A single 7.2 kW AC charger draws roughly as much power as 2–3 urban households combined, and a 50 kW DC fast charger equals the peak demand of an entire residential apartment block. Consequently, intelligent scheduling at charging stations is essential to integrate large EV fleets without costly grid reinforcement.
+          </p>
+
+          <h3>2. Types of EV Charging</h3>
+          <p>
+            EV charging infrastructure is categorized by power type (AC vs. DC), voltage level, and power rating. In AC charging, an onboard charger inside the vehicle converts AC to DC for the battery; in DC fast charging, power conversion happens externally inside the charging cabinet.
+          </p>
+          <div class="vl-table-wrap">
+            <table class="vl-table">
+              <thead>
+                <tr>
+                  <th>Charging Level / Type</th>
+                  <th>Supply Voltage &amp; Phase</th>
+                  <th>Typical Power Rating</th>
+                  <th>Typical Time (40 kWh EV, 20%→80%)</th>
+                  <th>Primary Application</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>AC Level 1 (Slow / Domestic)</strong></td>
+                  <td>230 V AC, 1-Phase (10–16 A)</td>
+                  <td>2.3 kW – 3.3 kW</td>
+                  <td>8 – 11 hours</td>
+                  <td>Home overnight charging, 2W/3W, plug-in hybrids</td>
+                </tr>
+                <tr>
+                  <td><strong>AC Level 2 (Normal / Bharat AC-001 / Type-2)</strong></td>
+                  <td>230 V 1-Ph (32 A) or 400 V 3-Ph (16–32 A)</td>
+                  <td>7.2 kW – 22 kW</td>
+                  <td>1.5 – 4 hours</td>
+                  <td>Workplaces, malls, residential apartments, public parking</td>
+                </tr>
+                <tr>
+                  <td><strong>DC Fast Charging (CCS-2 / CHAdeMO / Bharat DC-001)</strong></td>
+                  <td>200 – 1000 V DC</td>
+                  <td>50 kW – 150+ kW</td>
+                  <td>20 – 40 minutes</td>
+                  <td>Highway corridors, commercial fleet hubs, rapid turnaround</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>3. Components of an EV Charging Station</h3>
+          <p>
+            A grid-connected smart EV charging station integrates power conversion, protection, metering, and supervisory control subsystems:
+          </p>
+          <ul class="vl-list">
+            <li><strong>Grid Connection &amp; HT/LT Feeder:</strong> Supplies three-phase AC power from the utility distribution network.</li>
+            <li><strong>Distribution Transformer:</strong> Steps down medium voltage (11 kV / 33 kV) to 415 V 3-phase AC. Its kVA/kW rating bounds total station + base load.</li>
+            <li><strong>Switchgear &amp; Protection:</strong> Circuit breakers (MCCB/MCB), surge protection devices (SPD), and residual current devices (RCD Type A/B) for fault and shock safety.</li>
+            <li><strong>Smart Energy Meter:</strong> Measures real-time active power (kW), energy (kWh), voltage, and power quality at 15-minute or 1-minute intervals.</li>
+            <li><strong>EVSE / Chargers (Ports):</strong> Electric Vehicle Supply Equipment delivering controlled AC or DC power to vehicles via standardized connectors.</li>
+            <li><strong>Central Controller / CPMS:</strong> Charge Point Management System (often via OCPP protocol) executing scheduling algorithms to modulate or shift charger power based on tariff signals, transformer headroom, and EV departure deadlines.</li>
+          </ul>
+
+          <!-- Block Diagram SVG -->
+          <div class="vl-diagram-card">
+            <svg viewBox="0 0 820 260" class="vl-svg-diagram" role="img" aria-label="EV Charging Station Block Diagram">
+              <defs>
+                <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#3a8fc1" />
+                </marker>
+                <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#f26a00" />
+                </marker>
+              </defs>
+              <!-- Power Flow Row -->
+              <rect x="18" y="45" width="120" height="62" rx="8" fill="#eaf4fa" stroke="#3a8fc1" stroke-width="2" />
+              <text x="78" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a5f">Utility Grid</text>
+              <text x="78" y="90" text-anchor="middle" font-size="11" fill="#3a8fc1">11 kV / 3-Phase</text>
+
+              <line x1="138" y1="76" x2="176" y2="76" stroke="#3a8fc1" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+              <rect x="178" y="45" width="136" height="62" rx="8" fill="#eaf4fa" stroke="#3a8fc1" stroke-width="2" />
+              <text x="246" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a5f">Transformer</text>
+              <text x="246" y="88" text-anchor="middle" font-size="11" fill="#3a8fc1">11kV/415V (Limit P_tx)</text>
+
+              <line x1="314" y1="76" x2="352" y2="76" stroke="#3a8fc1" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+              <rect x="354" y="45" width="130" height="62" rx="8" fill="#eaf4fa" stroke="#3a8fc1" stroke-width="2" />
+              <text x="419" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a5f">Smart Meter &amp;</text>
+              <text x="419" y="88" text-anchor="middle" font-size="11" fill="#3a8fc1">Protection Panel</text>
+
+              <line x1="484" y1="76" x2="522" y2="76" stroke="#3a8fc1" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+              <rect x="524" y="45" width="130" height="62" rx="8" fill="#fff3e8" stroke="#f26a00" stroke-width="2" />
+              <text x="589" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#8a3900">EVSE Chargers</text>
+              <text x="589" y="88" text-anchor="middle" font-size="11" fill="#f26a00">Ports 1..N (P_chg)</text>
+
+              <line x1="654" y1="76" x2="692" y2="76" stroke="#3a8fc1" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+              <rect x="694" y="45" width="108" height="62" rx="8" fill="#e8f7ee" stroke="#2e8b57" stroke-width="2" />
+              <text x="748" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1b5e3a">EV Fleet</text>
+              <text x="748" y="88" text-anchor="middle" font-size="11" fill="#2e8b57">Battery &amp; BMS</text>
+
+              <!-- Base Load Branch -->
+              <line x1="246" y1="107" x2="246" y2="165" stroke="#3a8fc1" stroke-width="2" marker-end="url(#arrowBlue)" />
+              <rect x="172" y="167" width="148" height="54" rx="8" fill="#f4f6f8" stroke="#5c7080" stroke-width="1.8" />
+              <text x="246" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#2c3e50">Base Grid Load</text>
+              <text x="246" y="208" text-anchor="middle" font-size="10.5" fill="#5c7080">Homes / Office / HVAC</text>
+
+              <!-- Central Controller -->
+              <rect x="380" y="162" width="230" height="64" rx="8" fill="#fff7f0" stroke="#f26a00" stroke-width="2.2" stroke-dasharray="5,3" />
+              <text x="495" y="187" text-anchor="middle" font-size="13" font-weight="700" fill="#c94f00">Central Smart Controller</text>
+              <text x="495" y="205" text-anchor="middle" font-size="11" fill="#7a3b0e">ToU Tariff + Peak Shaving + OCPP</text>
+
+              <!-- Control Signals -->
+              <line x1="419" y1="107" x2="419" y2="160" stroke="#f26a00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowOrange)" />
+              <line x1="560" y1="162" x2="589" y2="109" stroke="#f26a00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowOrange)" />
+              <text x="588" y="143" font-size="10.5" font-weight="600" fill="#c94f00">Power Setpoints</text>
+              <text x="427" y="143" font-size="10.5" font-weight="600" fill="#c94f00">Load Telemetry</text>
+            </svg>
+            <p class="vl-caption">Fig 1: Architecture of a Smart EV Charging Station showing power flow (solid blue) and supervisory control signals (dashed orange).</p>
+          </div>
+
+          <h3>4. Grid Load Curve, Peak Shaving, Valley Filling &amp; Load Factor</h3>
+          <p>
+            A <strong>24-hour grid load curve</strong> plots total electrical demand (kW) against time of day. Utility feeders typically experience deep demand <em>valleys</em> overnight (00:00–06:00) and sharp <em>peaks</em> during evening domestic hours (17:00–22:00) or midday commercial hours.
+          </p>
+          <ul class="vl-list">
+            <li><strong>Peak Load (kW):</strong> Maximum total demand observed over the 24-hour cycle; dictates transformer, cable, and generation capacity sizing.</li>
+            <li><strong>Peak Shaving:</strong> Reducing or capping demand spikes during high-load periods so total demand remains safely below transformer ratings.</li>
+            <li><strong>Valley Filling:</strong> Scheduling deferrable EV loads into low-demand overnight or midday troughs, improving asset utilization without adding peak capacity.</li>
+            <li><strong>Load Factor (LF):</strong> Ratio of Average Load to Peak Load (<code>LF = P<sub>avg</sub> / P<sub>peak</sub></code>). A higher load factor near 1.0 signifies a flat, efficient load curve.</li>
+          </ul>
+
+          <!-- Load Curve Concept SVG -->
+          <div class="vl-diagram-card">
+            <svg viewBox="0 0 760 240" class="vl-svg-diagram" role="img" aria-label="Peak Shaving and Valley Filling Load Curve">
+              <line x1="65" y1="200" x2="720" y2="200" stroke="#334155" stroke-width="2" />
+              <line x1="65" y1="20" x2="65" y2="200" stroke="#334155" stroke-width="2" />
+              <text x="28" y="115" transform="rotate(-90 28 115)" font-size="12" font-weight="700" fill="#334155">Power (kW)</text>
+              <text x="392" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Time of Day (00:00 – 24:00)</text>
+
+              <!-- Transformer Limit Line -->
+              <line x1="65" y1="62" x2="720" y2="62" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,4" />
+              <text x="615" y="54" font-size="11" font-weight="700" fill="#c0392b">Transformer Limit</text>
+
+              <!-- Base Load Curve -->
+              <path d="M65,165 Q150,175 230,150 T390,125 T540,78 Q610,68 655,115 T720,160" fill="none" stroke="#64748b" stroke-width="2.5" />
+              <!-- Uncontrolled Peak -->
+              <path d="M510,92 Q585,22 650,95" fill="rgba(242,106,0,0.16)" stroke="#f26a00" stroke-width="2.8" />
+              <!-- Valley Filled Smart Curve -->
+              <path d="M65,120 Q165,118 260,122 L480,120 Q560,78 640,95 L720,122" fill="none" stroke="#3a8fc1" stroke-width="3" />
+
+              <!-- Labels -->
+              <text x="155" y="108" font-size="11.5" font-weight="700" fill="#3a8fc1">Valley Filling (Smart Charging)</text>
+              <text x="580" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f26a00">Uncontrolled Peak-on-Peak</text>
+              <text x="355" y="155" font-size="11.5" font-weight="600" fill="#475569">Base Grid Load</text>
+            </svg>
+            <p class="vl-caption">Fig 2: Illustration of uncontrolled evening peak-on-peak overloading vs. smart valley-filling &amp; peak shaving.</p>
+          </div>
+
+          <h3>5. Impact of Uncontrolled EV Charging on the Grid</h3>
+          <ul class="vl-list">
+            <li><strong>Transformer Overloading &amp; Thermal Aging:</strong> Sustained currents above nameplate kVA overheat transformer windings and oil, exponentially degrading insulation life.</li>
+            <li><strong>Feeder Voltage Drop:</strong> High EV load currents increase voltage drop (&Delta;V &approx; I(R cos&phi; + X sin&phi;)), potentially violating statutory &plusmn;6% voltage limits at feeder ends.</li>
+            <li><strong>Increased Distribution Losses:</strong> Copper losses scale quadratically with current (P<sub>loss</sub> = I<sup>2</sup>R). Flattening the load curve significantly lowers daily kWh losses compared to concentrated peak charging.</li>
+            <li><strong>Protection Tripping &amp; Phase Unbalance:</strong> Simultaneous single-phase chargers can trip feeder breakers or unbalance neutral currents.</li>
+          </ul>
+
+          <h3>6. EV Charging Scheduling Strategies</h3>
+          <ol class="vl-list">
+            <li><strong>Uncontrolled (Immediate) Charging:</strong> EVs start drawing full rated power <em>P<sub>chg</sub></em> immediately upon arrival until full or departure, ignoring transformer capacity and tariff signals.</li>
+            <li><strong>First-Come-First-Served (FCFS):</strong> Serves EVs strictly in order of arrival while enforcing both physical port count and transformer headroom (<em>P<sub>tx</sub> &minus; P<sub>base</sub>[t]</em>); excess EVs wait in queue.</li>
+            <li><strong>Time-of-Use (ToU) Based Scheduling:</strong> Shifts flexible EV energy demand to low-tariff off-peak intervals within each vehicle’s stay window to minimize charging bills (though uncoordinated ToU can create a secondary rebound spike at off-peak start).</li>
+            <li><strong>Smart / Optimized Charging (LP / Convex Valley-Filling):</strong> Jointly optimizes grid flatness and electricity cost across all vehicles and time slots using convex optimization / iterative water-filling while satisfying every vehicle and hardware constraint.</li>
+          </ol>
+
+          <h3>7. Mathematical Formulation</h3>
+          <div class="vl-formula-grid">
+            <div class="vl-formula-card">
+              <h4>Objective Functions</h4>
+              <p><strong>Cost Minimization:</strong></p>
+              <div class="vl-eq">Minimize &Sigma;<sub>t</sub> ( Price[t] &times; P<sub>total</sub>[t] &times; &Delta;t )</div>
+              <p><strong>Peak Shaving / Valley-Filling:</strong></p>
+              <div class="vl-eq">Minimize max<sub>t</sub> ( BaseLoad[t] + EVLoad[t] )<br /><small>or</small> &Sigma;<sub>t</sub> ( BaseLoad[t] + EVLoad[t] )<sup>2</sup></div>
+            </div>
+
+            <div class="vl-formula-card">
+              <h4>Operational &amp; Physical Constraints</h4>
+              <ul class="vl-compact-list">
+                <li><strong>Charger Rating:</strong> 0 &le; P<sub>i</sub>[t] &le; P<sub>chg</sub>; P<sub>i</sub>[t] = 0 outside [t<sub>arr,i</sub>, t<sub>dep,i</sub>)</li>
+                <li><strong>Port Limit:</strong> &Sigma;<sub>i</sub> I(P<sub>i</sub>[t] &gt; 0) &le; N<sub>ports</sub>, &forall; t</li>
+                <li><strong>Transformer Capacity:</strong> BaseLoad[t] + &Sigma;<sub>i</sub> P<sub>i</sub>[t] &le; P<sub>tx</sub>, &forall; t</li>
+                <li><strong>Required Departure SOC:</strong> SOC<sub>i</sub>[t<sub>dep,i</sub>] &ge; SOC<sub>target,i</sub></li>
+              </ul>
+            </div>
+
+            <div class="vl-formula-card">
+              <h4>Battery SOC Dynamics</h4>
+              <div class="vl-eq">SOC[t+1] = SOC[t] + (&eta; &times; P[t] &times; &Delta;t) / BatteryCapacity (&times; 100%)</div>
+              <p class="vl-note">where &eta; &isin; (0, 1] is charging efficiency, &Delta;t = 0.25 h (15-min slot), and BatteryCapacity is in kWh.</p>
+            </div>
+
+            <div class="vl-formula-card">
+              <h4>Performance Indices</h4>
+              <div class="vl-eq">Peak Reduction (%) = [(Peak<sub>before</sub> &minus; Peak<sub>after</sub>) / Peak<sub>before</sub>] &times; 100</div>
+              <div class="vl-eq">Load Factor = Average Load / Peak Load</div>
+            </div>
+          </div>
+
+          <h3>8. Worked Numerical Example</h3>
+          <div class="vl-example-box">
+            <p><strong>Scenario:</strong> Consider <strong>3 EVs</strong> arriving at a workplace/residential station with <strong>7.2 kW</strong> chargers (&eta; = 90%), transformer limit P<sub>tx</sub> = 100 kW, and ToU tariff (Peak 17:00–22:00 = ₹12/kWh, Off-Peak 22:00–06:00 = ₹4.5/kWh). Each EV has a <strong>40 kWh</strong> battery arriving at <strong>20% SOC</strong> requiring <strong>80% SOC</strong> from 18:00 to 06:00.</p>
+            <ol class="vl-list">
+              <li><strong>Required Energy per EV:</strong> Battery energy = (0.80 &minus; 0.20) &times; 40 = 24 kWh. Grid energy = 24 / 0.90 = <strong>26.67 kWh/EV</strong> (total 80 kWh for 3 EVs). At 7.2 kW, each EV needs 26.67 / 7.2 = 3.70 hours.</li>
+              <li><strong>Uncontrolled Charging (18:00–21:42):</strong> Suppose Base Load at 19:00 is 85 kW. All 3 EVs draw 3 &times; 7.2 = 21.6 kW during peak hours.
+                <br />&bull; Peak<sub>before</sub> = 85 + 21.6 = <strong>106.6 kW</strong> (Overloads 100 kW transformer!).
+                <br />&bull; Charging Cost = 80 kWh &times; ₹12/kWh = <strong>₹960</strong>.
+              </li>
+              <li><strong>Smart Optimized Charging (00:00–06:00 Valley):</strong> Base load overnight drops to 30 kW. The 80 kWh is spread evenly across the 6 off-peak hours at 80 / 6 = 13.33 kW total (4.44 kW/EV).
+                <br />&bull; Total load during 00:00–06:00 = 30 + 13.33 = 43.33 kW, so overall daily peak remains at base peak Peak<sub>after</sub> = <strong>85.0 kW</strong> (Zero overload!).
+                <br />&bull; Peak Reduction = (106.6 &minus; 85.0) / 106.6 &times; 100 = <strong>20.26%</strong>.
+                <br />&bull; Charging Cost = 80 kWh &times; ₹4.5/kWh = <strong>₹360</strong> (<strong>62.5% cost savings!</strong>).
+              </li>
+            </ol>
+          </div>
+
+          <h3>9. Advantages &amp; Limitations of Smart Charging</h3>
+          <div class="vl-two-col">
+            <div class="vl-card-soft">
+              <h4>Advantages</h4>
+              <ul class="vl-list">
+                <li>Prevents transformer overloading and defers grid upgrade CAPEX.</li>
+                <li>Reduces peak demand charges and customer electricity bills under ToU tariffs.</li>
+                <li>Improves feeder Load Factor and reduces I<sup>2</sup>R distribution losses.</li>
+                <li>Enables seamless integration of renewable generation (solar/wind valleys).</li>
+              </ul>
+            </div>
+            <div class="vl-card-soft">
+              <h4>Limitations &amp; Challenges</h4>
+              <ul class="vl-list">
+                <li>Requires smart meters, OCPP-capable chargers, and reliable communication links.</li>
+                <li>Depends on accurate user-declared departure times and SOC inputs.</li>
+                <li>Short dwell times or emergency fast-charging trips offer little scheduling flexibility.</li>
+                <li>Pure tariff-only control without peak constraints can cause rebound spikes.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 3: PRETEST ==================== -->
+      <section id="tab-pretest" class="vl-tab-panel" role="tabpanel">
+        <h2 class="vl-section-heading">Pretest</h2>
+        <p class="vl-intro-text">Assess your foundational understanding of EV charging standards, grid load curves, State of Charge (SOC), and Time-of-Use tariffs before running the simulator.</p>
+        <div id="pretestScoreBanner" class="vl-score-banner hidden"></div>
+        <form id="pretestForm" class="vl-quiz-form"></form>
+        <div class="vl-quiz-actions">
+          <button type="button" id="submitPretestBtn" class="vl-btn vl-btn-primary">Submit Pretest</button>
+          <button type="button" id="resetPretestBtn" class="vl-btn vl-btn-secondary">Reset Answers</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PROCEDURE ==================== -->
+      <section id="tab-procedure" class="vl-tab-panel" role="tabpanel">
+        <h2 class="vl-section-heading">Procedure</h2>
+        <p class="vl-intro-text">Follow the step-by-step experimental procedure below to investigate how fleet size, charger capacity, tariffs, and scheduling algorithms affect distribution grid loading.</p>
+
+        <ol class="vl-procedure-steps">
+          <li><strong>Navigate to the Simulation Tab:</strong> Click on <em>Simulation</em> in the left navigation sidebar.</li>
+          <li><strong>Configure Station &amp; Fleet Parameters:</strong> Set the <em>Number of EVs</em> (5–100), <em>Number of Chargers/Ports</em> (1–20), <em>Charger Power Rating</em> (3.3, 7.2, 22, or 50 kW), <em>Battery Capacity Range</em>, <em>Initial SOC Range</em>, and <em>Target SOC</em>.</li>
+          <li><strong>Set Arrival &amp; Departure Schedule:</strong> Choose <em>Random Realistic Fleet</em> and click <strong>Generate Random EVs</strong>, or switch to <em>Manual Table Entry</em> to edit individual EV arrival/departure times and battery sizes directly in the fleet table.</li>
+          <li><strong>Select Grid Load &amp; Tariff:</strong> Choose a 24-hour <em>Base Grid Load Profile</em> (Residential, Commercial, Industrial, or Custom), set the <em>Transformer Capacity Limit (kW)</em>, and select either <em>Flat</em> or <em>Time-of-Use (ToU)</em> electricity pricing.</li>
+          <li><strong>Run Individual Algorithms:</strong> Select <em>Uncontrolled</em> and click <strong>Run Simulation</strong>. Observe Graph 1 (24-Hour Load Curve), Graph 2 (Gantt Schedule), Graph 3 (SOC vs. Time), and the Transformer Overload indicator.</li>
+          <li><strong>Test Smart Scheduling Strategies:</strong> Repeat Step 5 for <em>FCFS</em>, <em>ToU-Based</em>, and <em>Optimized</em> without regenerating the EV fleet so the comparison remains fair on identical vehicles.</li>
+          <li><strong>Compare All Algorithms Simultaneously:</strong> Click <strong>Compare All Algorithms</strong> to generate Graph 4 and the side-by-side performance comparison table, and read the auto-generated engineering inference.</li>
+          <li><strong>Record &amp; Export Data:</strong> Click <strong>Download Results (CSV)</strong> to export the full dataset and fill out the observation table below.</li>
+        </ol>
+
+        <h3 class="vl-sub-heading">Observation Table Template</h3>
+        <div class="vl-table-wrap">
+          <table class="vl-table">
+            <thead>
+              <tr>
+                <th>Scheduling Algorithm</th>
+                <th>Peak Load (kW)</th>
+                <th>Peak Reduction (%)</th>
+                <th>Load Factor</th>
+                <th>Total Energy (kWh)</th>
+                <th>Total Cost (₹)</th>
+                <th>Avg Wait Time (min)</th>
+                <th>EVs Fully Charged (%)</th>
+                <th>Transformer Overload?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Uncontrolled (Immediate)</td><td>—</td><td>0.0%</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>FCFS (First-Come-First-Served)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>ToU-Based (Tariff-Aware)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>Optimized (Valley-Filling)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="vl-sub-heading">Precautions</h3>
+        <ul class="vl-list">
+          <li>Keep the EV fleet, base load, and transformer rating identical when comparing algorithms; do not click <em>Generate Random EVs</em> mid-comparison.</li>
+          <li>Ensure the Transformer Capacity Limit is set higher than the peak Base Load; otherwise the feeder is already overloaded even with zero EVs.</li>
+          <li>Avoid setting arrival and departure times to the exact same timestamp, and ensure dwell windows are realistic for the selected charger power rating.</li>
+          <li>Verify units carefully: battery capacity and delivered energy are in <strong>kWh</strong>, power limits in <strong>kW</strong>, and tariff rates in <strong>₹/kWh</strong>.</li>
+        </ul>
+      </section>
+
+      <!-- ==================== TAB 5: SIMULATION ==================== -->
+      <section id="tab-simulation" class="vl-tab-panel" role="tabpanel">
+        <h2 class="vl-section-heading">Interactive EV Charging &amp; Grid Optimization Simulator</h2>
+
+        <div id="simErrorBox" class="vl-alert vl-alert-error hidden" role="alert"></div>
+
+        <!-- Simulation Inputs Grid -->
+        <div class="sim-controls-grid">
+          <!-- Card A: Fleet & Station Parameters -->
+          <div class="sim-card">
+            <h3 class="sim-card-title">1. EV Fleet &amp; Charger Configuration</h3>
+
+            <div class="sim-field">
+              <div class="sim-label-row">
+                <label for="numEvsRange">Number of EVs</label>
+                <input type="number" id="numEvsInput" min="5" max="100" value="20" class="sim-num-inline" />
+              </div>
+              <input type="range" id="numEvsRange" min="5" max="100" value="20" />
+            </div>
+
+            <div class="sim-field">
+              <div class="sim-label-row">
+                <label for="numPortsRange">Chargers / Ports</label>
+                <input type="number" id="numPortsInput" min="1" max="20" value="8" class="sim-num-inline" />
+              </div>
+              <input type="range" id="numPortsRange" min="1" max="20" value="8" />
+            </div>
+
+            <div class="sim-row-2">
+              <div class="sim-field">
+                <label for="chargerPowerSelect">Charger Power Rating</label>
+                <select id="chargerPowerSelect">
+                  <option value="3.3">3.3 kW (AC Level 1)</option>
+                  <option value="7.2" selected>7.2 kW (AC Level 2)</option>
+                  <option value="22">22 kW (3-Ph AC Fast)</option>
+                  <option value="50">50 kW (DC Fast)</option>
+                </select>
+              </div>
+              <div class="sim-field">
+                <label for="efficiencyInput">Charging Efficiency (%)</label>
+                <input type="number" id="efficiencyInput" min="60" max="100" step="1" value="90" />
+              </div>
+            </div>
+
+            <div class="sim-row-2">
+              <div class="sim-field">
+                <label for="minCapInput">Min Battery (kWh)</label>
+                <input type="number" id="minCapInput" min="20" max="80" value="30" />
+              </div>
+              <div class="sim-field">
+                <label for="maxCapInput">Max Battery (kWh)</label>
+                <input type="number" id="maxCapInput" min="20" max="80" value="65" />
+              </div>
+            </div>
+
+            <div class="sim-row-3">
+              <div class="sim-field">
+                <label for="minSocInput">Min Init SOC (%)</label>
+                <input type="number" id="minSocInput" min="5" max="80" value="15" />
+              </div>
+              <div class="sim-field">
+                <label for="maxSocInput">Max Init SOC (%)</label>
+                <input type="number" id="maxSocInput" min="5" max="85" value="40" />
+              </div>
+              <div class="sim-field">
+                <label for="targetSocInput">Target SOC (%)</label>
+                <input type="number" id="targetSocInput" min="50" max="100" value="85" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Card B: Grid Load, Transformer, Tariff & Algorithm -->
+          <div class="sim-card">
+            <h3 class="sim-card-title">2. Grid Profile, Tariff &amp; Algorithm</h3>
+
+            <div class="sim-row-2">
+              <div class="sim-field">
+                <label for="baseProfileSelect">Base Grid Load Profile</label>
+                <select id="baseProfileSelect">
+                  <option value="residential" selected>Residential (Evening Peak)</option>
+                  <option value="commercial">Commercial (Daytime Peak)</option>
+                  <option value="industrial">Industrial (Two-Shift)</option>
+                  <option value="custom">Custom (24-Hr Editable)</option>
+                </select>
+              </div>
+              <div class="sim-field">
+                <label for="transformerLimitInput">Transformer Limit (kW)</label>
+                <input type="number" id="transformerLimitInput" min="20" max="2000" step="5" value="130" />
+              </div>
+            </div>
+
+            <p id="profileDescText" class="sim-hint"></p>
+
+            <!-- Custom / Inspectable 24-Hr Load Editor -->
+            <div class="sim-field">
+              <button type="button" id="toggleBaseLoadEditorBtn" class="vl-btn-link">
+                Show / Edit 24-Hour Base Load Table (kW)
+              </button>
+              <div id="baseLoadEditorWrap" class="sim-hourly-wrap hidden">
+                <div class="sim-hourly-grid" id="baseLoadHourlyGrid"></div>
+              </div>
+            </div>
+
+            <div class="sim-row-2">
+              <div class="sim-field">
+                <label for="tariffModeSelect">Electricity Tariff</label>
+                <select id="tariffModeSelect">
+                  <option value="tou" selected>Time-of-Use (ToU)</option>
+                  <option value="flat">Flat Tariff</option>
+                </select>
+              </div>
+              <div class="sim-field">
+                <label for="algorithmSelect">Scheduling Algorithm</label>
+                <select id="algorithmSelect">
+                  <option value="uncontrolled">Uncontrolled (Immediate)</option>
+                  <option value="fcfs">FCFS (First-Come-First-Served)</option>
+                  <option value="tou">ToU-Based (Tariff-Aware)</option>
+                  <option value="optimized" selected>Optimized (Valley-Filling)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Flat vs ToU Tariff Inputs -->
+            <div id="flatTariffBox" class="sim-tariff-box hidden">
+              <div class="sim-field">
+                <label for="flatPriceInput">Flat Tariff Rate (₹/kWh)</label>
+                <input type="number" id="flatPriceInput" min="1" max="50" step="0.5" value="7.0" />
+              </div>
+            </div>
+
+            <div id="touTariffBox" class="sim-tariff-box">
+              <div class="sim-row-3">
+                <div class="sim-field">
+                  <label for="offPeakPriceInput">Off-Peak (₹/kWh)<br /><small>00–06, 22–24</small></label>
+                  <input type="number" id="offPeakPriceInput" min="1" max="50" step="0.5" value="4.5" />
+                </div>
+                <div class="sim-field">
+                  <label for="normalPriceInput">Normal (₹/kWh)<br /><small>06:00–17:00</small></label>
+                  <input type="number" id="normalPriceInput" min="1" max="50" step="0.5" value="7.5" />
+                </div>
+                <div class="sim-field">
+                  <label for="peakPriceInput">Peak (₹/kWh)<br /><small>17:00–22:00</small></label>
+                  <input type="number" id="peakPriceInput" min="1" max="50" step="0.5" value="12.0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card C: EV Arrival/Departure Schedule Mode & Editable Fleet Table -->
+        <div class="sim-card sim-fleet-card">
+          <div class="sim-fleet-header">
+            <div>
+              <h3 class="sim-card-title">3. EV Arrival &amp; Departure Schedule (<span id="fleetCountBadge">20</span> EVs)</h3>
+              <p class="sim-hint">Switch to Manual mode or edit any row directly. Overnight stays (Departure &lt; Arrival) wrap across midnight on the 24h cycle.</p>
+            </div>
+            <div class="sim-mode-toggle">
+              <label><input type="radio" name="evEntryMode" value="random" checked /> Random Fleet</label>
+              <label><input type="radio" name="evEntryMode" value="manual" /> Manual Table Entry</label>
+              <button type="button" id="toggleFleetTableBtn" class="vl-btn vl-btn-sm vl-btn-outline">Show / Edit EV Table</button>
+            </div>
+          </div>
+
+          <div id="fleetTableContainer" class="sim-fleet-table-wrap hidden">
+            <div class="sim-fleet-toolbar">
+              <button type="button" id="addManualEvBtn" class="vl-btn vl-btn-sm vl-btn-secondary">+ Add EV Row</button>
+              <span class="sim-hint">Edits automatically sync with simulation runs.</span>
+            </div>
+            <div class="vl-table-wrap sim-scroll-table">
+              <table class="vl-table sim-ev-table" id="evFleetTable">
+                <thead>
+                  <tr>
+                    <th>EV ID</th>
+                    <th>Battery (kWh)</th>
+                    <th>Init SOC (%)</th>
+                    <th>Target SOC (%)</th>
+                    <th>Arrival</th>
+                    <th>Departure</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="evFleetTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Toolbar -->
+        <div class="sim-actions-bar">
+          <button type="button" id="generateEvsBtn" class="vl-btn vl-btn-secondary">Generate Random EVs</button>
+          <button type="button" id="runSimBtn" class="vl-btn vl-btn-orange">Run Simulation</button>
+          <button type="button" id="compareAllBtn" class="vl-btn vl-btn-primary">Compare All Algorithms</button>
+          <button type="button" id="resetSimBtn" class="vl-btn vl-btn-outline">Reset</button>
+          <button type="button" id="downloadCsvBtn" class="vl-btn vl-btn-outline">Download Results (CSV)</button>
+        </div>
+
+        <!-- ==================== SIMULATION OUTPUTS ==================== -->
+        <div id="simResultsSection">
+          <!-- Transformer Warning Banner -->
+          <div id="txWarningBanner" class="vl-alert"></div>
+
+          <!-- KPI Result Cards -->
+          <div class="sim-kpi-grid" id="kpiCardsGrid">
+            <div class="kpi-card">
+              <span class="kpi-label">Peak Load</span>
+              <span class="kpi-value" id="kpiPeakLoad">—</span>
+              <span class="kpi-sub" id="kpiPeakLoadSub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Peak Reduction</span>
+              <span class="kpi-value" id="kpiPeakReduction">—</span>
+              <span class="kpi-sub">vs. Uncontrolled baseline</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Load Factor</span>
+              <span class="kpi-value" id="kpiLoadFactor">—</span>
+              <span class="kpi-sub" id="kpiLoadFactorSub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Energy Delivered</span>
+              <span class="kpi-value" id="kpiEnergy">—</span>
+              <span class="kpi-sub" id="kpiEnergySub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Charging Cost</span>
+              <span class="kpi-value" id="kpiCost">—</span>
+              <span class="kpi-sub" id="kpiCostSub">—</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Avg Waiting Time</span>
+              <span class="kpi-value" id="kpiWait">—</span>
+              <span class="kpi-sub">Arrival to first charge</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">EVs Fully Charged</span>
+              <span class="kpi-value" id="kpiFullyCharged">—</span>
+              <span class="kpi-sub" id="kpiFullyChargedSub">—</span>
+            </div>
+            <div class="kpi-card" id="kpiTxCard">
+              <span class="kpi-label">Transformer Status</span>
+              <span class="kpi-value" id="kpiTxStatus">—</span>
+              <span class="kpi-sub" id="kpiTxSub">—</span>
+            </div>
+          </div>
+
+          <!-- Auto-Generated Engineering Inference -->
+          <div class="sim-inference-box" id="inferenceBox">
+            <h4>Automated Engineering Inference</h4>
+            <p id="inferenceText">Run the simulation to view analysis.</p>
+          </div>
+
+          <!-- Graph 1: 24-Hour Grid Load Curve -->
+          <div class="sim-chart-card">
+            <div class="sim-chart-header">
+              <h4>Graph 1: 24-Hour Grid Load Curve (Base Load vs. Before &amp; After Scheduling)</h4>
+            </div>
+            <div class="sim-canvas-wrap">
+              <canvas id="loadCurveChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Graph 2 & Graph 3 Grid -->
+          <div class="sim-charts-two-col">
+            <!-- Graph 2: Gantt Chart -->
+            <div class="sim-chart-card">
+              <div class="sim-chart-header">
+                <h4>Graph 2: EV Charging Schedule (Gantt Chart)</h4>
+                <div class="gantt-pager" id="ganttPager">
+                  <button type="button" id="ganttPrevBtn" class="vl-btn vl-btn-xs vl-btn-outline">&lt; Prev</button>
+                  <span id="ganttPageLabel">EVs 1–15</span>
+                  <button type="button" id="ganttNextBtn" class="vl-btn vl-btn-xs vl-btn-outline">Next &gt;</button>
+                </div>
+              </div>
+              <div class="sim-canvas-wrap sim-canvas-tall">
+                <canvas id="ganttChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Graph 3: SOC vs Time -->
+            <div class="sim-chart-card">
+              <div class="sim-chart-header">
+                <h4>Graph 3: State of Charge (SOC %) vs. Time</h4>
+              </div>
+              <div class="soc-selector-wrap">
+                <span class="soc-sel-label">Select EVs (max 6):</span>
+                <div id="socEvCheckboxes" class="soc-checkbox-list"></div>
+              </div>
+              <div class="sim-canvas-wrap sim-canvas-tall">
+                <canvas id="socChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graph 4: Comparison Bar Chart & Table -->
+          <div class="sim-chart-card">
+            <div class="sim-chart-header">
+              <h4>Graph 4: Scheduling Algorithm Comparison (Peak Load, Charging Cost &amp; Waiting Time)</h4>
+            </div>
+            <div class="sim-canvas-wrap">
+              <canvas id="comparisonChart"></canvas>
+            </div>
+
+            <div class="vl-table-wrap sim-comp-table-wrap">
+              <table class="vl-table" id="comparisonTable">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Peak Load (kW)</th>
+                    <th>Peak Red. (%)</th>
+                    <th>Load Factor</th>
+                    <th>Energy (kWh)</th>
+                    <th>Cost (₹)</th>
+                    <th>Avg Wait (min)</th>
+                    <th>Fully Charged (%)</th>
+                    <th>Overload (hrs)</th>
+                  </tr>
+                </thead>
+                <tbody id="comparisonTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: POSTTEST ==================== -->
+      <section id="tab-posttest" class="vl-tab-panel" role="tabpanel">
+        <h2 class="vl-section-heading">Posttest</h2>
+        <p class="vl-intro-text">Test your analytical and numerical mastery of EV charging scheduling, battery energy calculations, peak reduction, and grid optimization. A score of <strong>60% or higher (6/10)</strong> is required to pass.</p>
+        <div id="posttestScoreBanner" class="vl-score-banner hidden"></div>
+        <form id="posttestForm" class="vl-quiz-form"></form>
+        <div class="vl-quiz-actions">
+          <button type="button" id="submitPosttestBtn" class="vl-btn vl-btn-primary">Submit Posttest</button>
+          <button type="button" id="resetPosttestBtn" class="vl-btn vl-btn-secondary">Reset Answers</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: REFERENCES ==================== -->
+      <section id="tab-references" class="vl-tab-panel" role="tabpanel">
+        <h2 class="vl-section-heading">References</h2>
+        <p class="vl-intro-text">Recommended academic papers, textbooks, global reports, and Indian regulatory standards for further study on Smart Grid EV charging optimization:</p>
+        <ol class="vl-references-list">
+          <li>L. Gan, U. Topcu, and S. H. Low, "Optimal decentralized protocol for electric vehicle charging," <em>IEEE Transactions on Power Systems</em>, vol. 28, no. 2, pp. 940–951, May 2013.</li>
+          <li>E. Sortomme, M. M. Hindi, S. D. J. MacPherson, and S. S. Venkata, "Coordinated charging of plug-in hybrid electric vehicles to minimize distribution system losses," <em>IEEE Transactions on Smart Grid</em>, vol. 2, no. 1, pp. 198–205, Mar. 2011.</li>
+          <li>K. Clement-Nyns, E. Haesen, and J. Driesen, "The impact of charging plug-in hybrid electric vehicles on a residential distribution grid," <em>IEEE Transactions on Power Systems</em>, vol. 25, no. 1, pp. 371–380, Feb. 2010.</li>
+          <li>P. Papadopoulos, S. Skarvelis-Kazakos, I. Grau, B. Cipcigan, and N. Jenkins, "Electric vehicles' impact on British distribution networks," <em>IET Electrical Systems in Transportation</em>, vol. 2, no. 3, pp. 91–102, Sept. 2012.</li>
+          <li>J. Momoh, <em>Smart Grid: Fundamentals of Design and Analysis</em>, 1st ed. Hoboken, NJ, USA: Wiley-IEEE Press, 2012.</li>
+          <li>A. Emadi, Ed., <em>Advanced Electric Drive Vehicles</em>, Boca Raton, FL, USA: CRC Press, 2014.</li>
+          <li>International Energy Agency (IEA), <em>Global EV Outlook 2024: Moving Towards Increased Affordability</em>, Paris: IEA Publications, 2024.</li>
+          <li>Ministry of Power, Government of India, <em>Charging Infrastructure for Electric Vehicles – Revised Consolidated Guidelines &amp; Standards</em>, New Delhi: Bureau of Energy Efficiency (BEE), 2022/2024.</li>
+          <li>Ministry of Heavy Industries, Government of India, <em>Faster Adoption and Manufacturing of (Hybrid &amp;) Electric Vehicles in India (FAME India Scheme Phase-II) Guidelines</em>, New Delhi, 2019–2024.</li>
+          <li>Central Electricity Authority (CEA) &amp; Ministry of New and Renewable Energy (MNRE), <em>Technical Standards for Connectivity of Distributed Generation &amp; EV Charging Stations</em>, Govt. of India; and Open Charge Alliance (OCA), <em>OCPP 2.0.1 Smart Charging Specification</em>.</li>
+        </ol>
+      </section>
+
+      <!-- ==================== TAB 8: FEEDBACK ==================== -->
+      <section id="tab-feedback" class="vl-tab-panel" role="tabpanel">
+        <h2 class="vl-section-heading">Feedback</h2>
+        <p class="vl-intro-text">Your feedback helps improve this Virtual Lab experiment for electrical engineering students and researchers.</p>
+
+        <form id="feedbackForm" class="vl-feedback-form" novalidate>
+          <div class="sim-row-2">
+            <div class="sim-field">
+              <label for="fbName">Full Name <span class="req">*</span></label>
+              <input type="text" id="fbName" placeholder="e.g., Ananya Sharma" required />
+            </div>
+            <div class="sim-field">
+              <label for="fbEmail">Email Address <span class="req">*</span></label>
+              <input type="email" id="fbEmail" placeholder="e.g., ananya@institute.edu.in" required />
+            </div>
+          </div>
+
+          <div class="sim-row-2">
+            <div class="sim-field">
+              <label>Overall Rating <span class="req">*</span></label>
+              <div class="vl-star-rating" id="starRatingGroup" role="radiogroup" aria-label="Rating out of 5 stars">
+                <button type="button" class="star-btn active" data-value="1" aria-label="1 Star">&#9733;</button>
+                <button type="button" class="star-btn active" data-value="2" aria-label="2 Stars">&#9733;</button>
+                <button type="button" class="star-btn active" data-value="3" aria-label="3 Stars">&#9733;</button>
+                <button type="button" class="star-btn active" data-value="4" aria-label="4 Stars">&#9733;</button>
+                <button type="button" class="star-btn active" data-value="5" aria-label="5 Stars">&#9733;</button>
+                <span class="star-label" id="starLabelText">5 / 5</span>
+              </div>
+            </div>
+            <div class="sim-field">
+              <label for="fbUsefulPart">Which part was most useful? <span class="req">*</span></label>
+              <select id="fbUsefulPart" required>
+                <option value="">-- Select a section --</option>
+                <option value="Aim & Theory">Aim &amp; Theory (Formulas &amp; Diagrams)</option>
+                <option value="Interactive Simulator">Interactive Simulation &amp; Graphs</option>
+                <option value="Algorithm Comparison">Algorithm Comparison (FCFS / ToU / Optimized)</option>
+                <option value="Pretest & Posttest">Pretest &amp; Posttest Quizzes</option>
+                <option value="Procedure & CSV">Procedure &amp; CSV Export</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sim-field">
+            <label for="fbComments">Comments &amp; Suggestions <span class="req">*</span></label>
+            <textarea id="fbComments" rows="4" placeholder="Share your experience, observations, or suggestions for improvement..." required></textarea>
+          </div>
+
+          <div id="fbErrorMsg" class="vl-alert vl-alert-error hidden"></div>
+
+          <button type="submit" class="vl-btn vl-btn-orange">Submit Feedback</button>
+        </form>
+
+        <div id="fbSuccessCard" class="vl-feedback-thanks hidden">
+          <h3>Thank You for Your Feedback!</h3>
+          <p id="fbThankYouText"></p>
+          <button type="button" id="fbNewBtn" class="vl-btn vl-btn-secondary">Submit Another Response</button>
+        </div>
+      </section>
+
+      <footer class="vl-footer">
+        <span>Virtual Labs &bull; Electrical Sciences &bull; EV Charging Station Scheduling &amp; Grid Loading Optimization</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
