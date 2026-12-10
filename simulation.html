@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulation | EV Charging Station Scheduling and Grid Loading Optimization</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="assets/images/logo.svg" alt="EV Charging Virtual Lab Logo">
+        <div class="brand-text">
+          <span class="brand-title">EV Charging Station Scheduling and Grid Loading Optimization</span>
+          <span class="brand-subtitle">Virtual Laboratory Experiment</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <span class="crumb-item">Energy Systems</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Electric Vehicles</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Experiments</span>
+    </nav>
+  </div>
+
+  <div class="page-wrapper">
+    <aside class="sidebar" id="sidebar" aria-label="Experiment Navigation">
+      <div class="sidebar-header-mobile">
+        <span>Experiment Sections</span>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">&times;</button>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="index.html">Aim</a></li>
+          <li><a href="theory.html">Theory</a></li>
+          <li><a href="pretest.html">Pretest</a></li>
+          <li><a href="procedure.html">Procedure</a></li>
+          <li><a href="simulation.html" class="active" aria-current="page">Simulation</a></li>
+          <li><a href="posttest.html">Posttest</a></li>
+          <li><a href="references.html">References</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <main class="main-content" id="main-content">
+      <div class="page-title-bar">
+        <h1 class="page-title">Simulation</h1>
+      </div>
+
+      <div class="content-body" id="sim-root">
+        <!-- Top Lab Toolbar -->
+        <div class="sim-top-toolbar">
+          <div class="sim-top-toolbar-left">
+            <div class="switch-row">
+              <span class="switch-label">
+                Main Breaker
+                <button type="button" class="tooltip-badge" data-tooltip="Master grid breaker. Switch OFF to cut all power and drop instruments to zero." aria-label="Info about Main Breaker">i</button>
+              </span>
+              <button type="button" class="toggle-switch on" id="btn-breaker" role="switch" aria-checked="true" aria-label="Main Grid Breaker">
+                <span class="toggle-knob"></span>
+              </button>
+              <span class="toggle-state-text" id="breaker-state-text">ON</span>
+            </div>
+
+            <div class="switch-row">
+              <span class="switch-label">
+                Show Smart Scheduler
+                <button type="button" class="tooltip-badge" data-tooltip="Opens the interactive Gantt timeline where Optimized blocks can be dragged." aria-label="Info about Smart Scheduler">i</button>
+              </span>
+              <button type="button" class="toggle-switch" id="btn-toggle-scheduler" role="switch" aria-checked="false" aria-label="Show Smart Scheduler">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-top-toolbar-right">
+            <div class="switch-row">
+              <span class="switch-label">
+                Sound
+                <button type="button" class="tooltip-badge" data-tooltip="Synthesizes WebAudio clicks and overload alarm beeps (off by default)." aria-label="Info about Sound">i</button>
+              </span>
+              <button type="button" class="toggle-switch" id="btn-sound" role="switch" aria-checked="false" aria-label="Toggle Sound">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+
+            <button type="button" class="btn btn-outline btn-sm btn-push" id="btn-help-tour" aria-label="Open 5-step guided tour">? Help Guide</button>
+          </div>
+        </div>
+
+        <div class="sim-workspace">
+          <!-- LEFT COLUMN: Experiment Setup + Controls -->
+          <section class="sim-controls-card" id="tour-controls" aria-label="Experiment Setup and Controls">
+            <div class="sim-controls-header">
+              <h2>Experiment Setup &amp; Controls</h2>
+              <button type="button" class="sim-controls-toggle" id="sim-controls-toggle" aria-expanded="true" aria-controls="sim-controls-body">
+                Hide Controls
+              </button>
+            </div>
+
+            <div class="sim-controls-body" id="sim-controls-body">
+              <div class="sim-clock-box">
+                <div class="sim-clock-top">
+                  <span>Simulated Clock</span>
+                  <span class="sim-clock-time" id="sim-clock">00:00</span>
+                </div>
+                <div class="sim-progress-track" aria-label="24-hour simulation progress">
+                  <div class="sim-progress-fill" id="sim-progress"></div>
+                </div>
+              </div>
+
+              <!-- Big START and STOP / EMERGENCY Push Buttons -->
+              <p class="sim-section-tag">Controls</p>
+              <div class="sim-action-grid" style="margin-top:0;margin-bottom:12px;">
+                <button type="button" class="btn btn-start-big btn-push" id="btn-start">START</button>
+                <button type="button" class="btn btn-stop-big btn-push" id="btn-emergency-stop">STOP / EMERG</button>
+                <button type="button" class="btn btn-outline btn-push" id="btn-pause" disabled>Pause</button>
+                <button type="button" class="btn btn-outline btn-push" id="btn-reset">Reset</button>
+                <button type="button" class="btn btn-outline btn-push" id="btn-step-back">Step (-15m)</button>
+                <button type="button" class="btn btn-outline btn-push" id="btn-step">Step (+15m)</button>
+              </div>
+
+              <!-- Draggable Rotary Knobs (Mouse & Touch) synced with sliders -->
+              <div class="knobs-row">
+                <div class="knob-widget">
+                  <span class="knob-title">
+                    Grid Limit
+                    <button type="button" class="tooltip-badge" data-tooltip="Drag knob up/down or left/right to dial transformer limit (150-500 kW)." aria-label="Info about Grid Limit Knob">i</button>
+                  </span>
+                  <div class="rotary-knob" id="knob-limit" tabindex="0" role="slider" aria-label="Grid Limit Rotary Knob" aria-valuemin="150" aria-valuemax="500" aria-valuenow="300">
+                    <div class="rotary-knob-dial" id="knob-limit-dial">
+                      <span class="rotary-knob-pointer"></span>
+                    </div>
+                  </div>
+                  <div class="knob-readout" id="knob-limit-readout">300 kW</div>
+                </div>
+
+                <div class="knob-widget">
+                  <span class="knob-title">
+                    Charger Power
+                    <button type="button" class="tooltip-badge" data-tooltip="Drag knob to switch station charger rating between 7, 11, and 22 kW." aria-label="Info about Charger Power Knob">i</button>
+                  </span>
+                  <div class="rotary-knob" id="knob-power" tabindex="0" role="slider" aria-label="Charger Power Rotary Knob" aria-valuemin="7" aria-valuemax="22" aria-valuenow="11">
+                    <div class="rotary-knob-dial" id="knob-power-dial">
+                      <span class="rotary-knob-pointer"></span>
+                    </div>
+                  </div>
+                  <div class="knob-readout" id="knob-power-readout">11 kW</div>
+                </div>
+              </div>
+
+              <hr class="sim-divider">
+              <p class="sim-section-tag">Experiment Setup</p>
+
+              <!-- Presets -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">
+                    Quick Presets
+                    <button type="button" class="tooltip-badge" data-tooltip="Load curated lab scenarios in one click." aria-label="Info about Presets">i</button>
+                  </span>
+                </div>
+                <div class="preset-grid">
+                  <button type="button" class="preset-btn btn-push" data-preset="evening-rush">Evening Rush</button>
+                  <button type="button" class="preset-btn btn-push" data-preset="morning-commute">Morning Office</button>
+                  <button type="button" class="preset-btn btn-push" data-preset="stress-test">Overload Stress</button>
+                  <button type="button" class="preset-btn btn-push" data-preset="smart-valley">Smart Off-Peak</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="ctrl-evs">
+                    Number of EVs
+                    <button type="button" class="tooltip-badge" data-tooltip="Total EVs arriving during the 24-hour day (5 to 50)." aria-label="Info about Number of EVs">i</button>
+                  </label>
+                  <span class="control-value" id="val-evs">20</span>
+                </div>
+                <input type="range" id="ctrl-evs" min="5" max="50" step="1" value="20">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="ctrl-chargers">
+                    Number of Chargers
+                    <button type="button" class="tooltip-badge" data-tooltip="Available charging points; extra EVs wait in a FIFO queue." aria-label="Info about Number of Chargers">i</button>
+                  </label>
+                  <span class="control-value" id="val-chargers">4</span>
+                </div>
+                <input type="range" id="ctrl-chargers" min="1" max="10" step="1" value="4">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="ctrl-power">
+                    Charger Power (Select)
+                    <button type="button" class="tooltip-badge" data-tooltip="Accessible selector synced with the Charger Power rotary knob." aria-label="Info about Charger Power">i</button>
+                  </label>
+                </div>
+                <select id="ctrl-power">
+                  <option value="7">7 kW (AC Slow/Medium)</option>
+                  <option value="11" selected>11 kW (AC Standard)</option>
+                  <option value="22">22 kW (AC Fast)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="ctrl-limit">
+                    Grid / Transformer Limit (Slider)
+                    <button type="button" class="tooltip-badge" data-tooltip="Accessible slider synced with the Grid Limit rotary knob." aria-label="Info about Grid Limit">i</button>
+                  </label>
+                  <span class="control-value" id="val-limit">300 kW</span>
+                </div>
+                <input type="range" id="ctrl-limit" min="150" max="500" step="10" value="300">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">
+                    Arrival Pattern
+                    <button type="button" class="tooltip-badge" data-tooltip="Time distribution of EV arrivals: Morning Peak, Evening Peak, or Random." aria-label="Info about Arrival Pattern">i</button>
+                  </span>
+                </div>
+                <div class="segmented-group cols-3" id="ctrl-arrival" role="group" aria-label="Arrival Pattern">
+                  <button type="button" class="seg-btn" data-val="morning" aria-pressed="false">Morning</button>
+                  <button type="button" class="seg-btn active" data-val="evening" aria-pressed="true">Evening</button>
+                  <button type="button" class="seg-btn" data-val="random" aria-pressed="false">Random</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">
+                    Tariff
+                    <button type="button" class="tooltip-badge" data-tooltip="Flat Rs 6/kWh or Time-of-Use (Rs 4 off-peak, Rs 6 normal, Rs 9 peak)." aria-label="Info about Tariff">i</button>
+                  </span>
+                </div>
+                <div class="segmented-group" id="ctrl-tariff" role="group" aria-label="Tariff Type">
+                  <button type="button" class="seg-btn" data-val="flat" aria-pressed="false">Flat</button>
+                  <button type="button" class="seg-btn active" data-val="tou" aria-pressed="true">Time-of-Use</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">
+                    Scheduling Mode
+                    <button type="button" class="tooltip-badge" data-tooltip="Uncoordinated charges immediately; Optimized schedules via EDF and cost." aria-label="Info about Scheduling Mode">i</button>
+                  </span>
+                </div>
+                <div class="segmented-group" id="ctrl-mode" role="group" aria-label="Scheduling Mode">
+                  <button type="button" class="seg-btn mode-uncoord active" data-val="uncoordinated" aria-pressed="true">Uncoordinated</button>
+                  <button type="button" class="seg-btn mode-opt" data-val="optimized" aria-pressed="false">Optimized</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">
+                    Simulation Speed
+                    <button type="button" class="tooltip-badge" data-tooltip="Playback speed multiplier across the 96 15-minute slots." aria-label="Info about Simulation Speed">i</button>
+                  </span>
+                </div>
+                <div class="segmented-group cols-4" id="ctrl-speed" role="group" aria-label="Simulation Speed">
+                  <button type="button" class="seg-btn" data-val="1" aria-pressed="false">1x</button>
+                  <button type="button" class="seg-btn active" data-val="2" aria-pressed="true">2x</button>
+                  <button type="button" class="seg-btn" data-val="5" aria-pressed="false">5x</button>
+                  <button type="button" class="seg-btn" data-val="10" aria-pressed="false">10x</button>
+                </div>
+              </div>
+
+              <hr class="sim-divider">
+
+              <!-- Scenario Events -->
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span class="control-label">
+                    Scenario Events
+                    <button type="button" class="tooltip-badge" data-tooltip="Inject real-world grid disturbances to observe system response." aria-label="Info about Scenario Events">i</button>
+                  </span>
+                </div>
+                <div class="event-btn-grid">
+                  <button type="button" class="event-btn btn-push" id="evt-heatwave">Heat Wave (+30%)</button>
+                  <button type="button" class="event-btn btn-push" id="evt-powercut">Power Cut (30m)</button>
+                  <button type="button" class="event-btn btn-push" id="evt-solar">Solar Boost (-40 kW)</button>
+                  <button type="button" class="event-btn btn-push" id="evt-reducelimit">Limit -20%</button>
+                </div>
+              </div>
+
+              <hr class="sim-divider">
+
+              <!-- What-If Mini Panel -->
+              <div class="whatif-card">
+                <div class="control-label-row">
+                  <span class="control-label">
+                    What-If Peak Predictor
+                    <button type="button" class="tooltip-badge" data-tooltip="Instant static forecast of peak load before vs after changing EV count or grid limit." aria-label="Info about What-If Predictor">i</button>
+                  </span>
+                </div>
+                <div class="control-label-row" style="margin-top:6px;">
+                  <label for="whatif-evs" style="font-size:0.78rem;font-weight:600;">EVs: <span id="whatif-evs-val">20</span></label>
+                  <label for="whatif-limit" style="font-size:0.78rem;font-weight:600;">Limit: <span id="whatif-limit-val">300</span> kW</label>
+                </div>
+                <input type="range" id="whatif-evs" min="5" max="50" value="20" style="width:48%;accent-color:#3a8fc4;">
+                <input type="range" id="whatif-limit" min="150" max="500" step="10" value="300" style="width:48%;accent-color:#f26b0f;">
+                <div class="whatif-compare">
+                  <div class="whatif-box" id="whatif-before-box">
+                    <span>Current Peak Est.</span>
+                    <strong id="whatif-before">234 kW</strong>
+                  </div>
+                  <div class="whatif-box" id="whatif-after-box">
+                    <span>What-If Peak Est.</span>
+                    <strong id="whatif-after">234 kW</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sim-action-grid">
+                <button type="button" class="btn full-span btn-push" id="btn-compare">Compare Both Modes</button>
+                <button type="button" class="btn btn-outline full-span btn-push" id="btn-csv">Download Hourly CSV</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN: Live Scene + Instrument Panel + Chart & Metrics -->
+          <div class="sim-right-col">
+            <div class="event-banner" id="event-banner" role="status" aria-live="polite"></div>
+            <div class="sim-status-banner" id="sim-status-banner" role="status" aria-live="polite"></div>
+
+            <!-- LIVE SCENE -->
+            <section class="sim-panel" id="tour-scene" aria-label="Live Scene">
+              <div class="sim-panel-header">
+                <h2 class="sim-panel-title">Live Scene</h2>
+                <div class="scene-actions-group">
+                  <button type="button" class="btn btn-outline btn-sm btn-push" id="btn-add-ev">+ Add EV</button>
+                  <button type="button" class="btn btn-outline btn-sm btn-push" id="btn-remove-ev">- Remove EV</button>
+                  <button type="button" class="btn btn-accent btn-sm btn-push" id="btn-burst-ev">Random Burst (+5)</button>
+                </div>
+              </div>
+
+              <div class="canvas-wrapper">
+                <canvas class="sim-anim-canvas" id="sim-anim-canvas" aria-label="Interactive charging station scene. Click chargers or cars to inspect, or drag a waiting car to a free charger."></canvas>
+              </div>
+
+              <!-- Time Scrubber -->
+              <div class="scrubber-row">
+                <label for="time-scrubber" style="font-size:0.82rem;font-weight:700;color:#3b5a7a;">Time Scrubber:</label>
+                <input type="range" id="time-scrubber" min="0" max="96" step="1" value="0" aria-label="Jump to time of day">
+                <span id="scrubber-time-label" style="font-size:0.84rem;font-weight:700;color:#3a8fc4;min-width:44px;">00:00</span>
+              </div>
+
+              <div class="canvas-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#2e8540;"></span> Load &lt; 70% limit</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#f26b0f;"></span> Load 70%&ndash;100% limit</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#c92a2a;"></span> Overload (&gt; 100%)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#3a8fc4;"></span> Tip: Click charger/car or drag waiting EV to free charger</span>
+              </div>
+
+              <!-- Charger Inspector Popup Card -->
+              <div class="inspector-card" id="charger-inspector" hidden>
+                <div class="inspector-header">
+                  <h3 id="ci-title">Charger CS-1</h3>
+                  <button type="button" class="btn btn-outline btn-sm" id="ci-close">Close</button>
+                </div>
+                <div class="inspector-grid">
+                  <div><strong>Status:</strong> <span id="ci-status">FREE</span></div>
+                  <div><strong>Voltage:</strong> <span id="ci-volt">415.0 V</span></div>
+                  <div><strong>Current:</strong> <span id="ci-amp">0.0 A</span></div>
+                  <div><strong>Power:</strong> <span id="ci-power">0.0 kW</span></div>
+                  <div><strong>Connected EV:</strong> <span id="ci-ev">None</span></div>
+                  <div><strong>EV SoC:</strong> <span id="ci-soc">-</span></div>
+                  <div><strong>Time Left:</strong> <span id="ci-rem">-</span></div>
+                  <div><strong>Delivered:</strong> <span id="ci-energy">0.0 kWh</span></div>
+                </div>
+                <div class="inspector-actions">
+                  <button type="button" class="btn btn-sm btn-push" id="ci-toggle-enable">Disable Charger</button>
+                  <label style="font-size:0.82rem;font-weight:700;">
+                    Charger Limit: <span id="ci-cap-val">11</span> kW
+                    <input type="range" id="ci-cap-slider" min="3" max="22" step="1" value="11" style="vertical-align:middle;accent-color:#3a8fc4;">
+                  </label>
+                </div>
+              </div>
+
+              <!-- EV Inspector Popup Card -->
+              <div class="inspector-card" id="ev-inspector" hidden>
+                <div class="inspector-header">
+                  <h3 id="ei-title">EV #1</h3>
+                  <button type="button" class="btn btn-outline btn-sm" id="ei-close">Close</button>
+                </div>
+                <div class="inspector-grid">
+                  <div><strong>Capacity:</strong> <span id="ei-cap">40 kWh</span></div>
+                  <div><strong>Initial SoC:</strong> <span id="ei-init">-</span></div>
+                  <div><strong>Current SoC:</strong> <span id="ei-soc">-</span></div>
+                  <div><strong>Target SoC:</strong> <span id="ei-target">90%</span></div>
+                  <div><strong>Arrival:</strong> <span id="ei-arr">-</span></div>
+                  <div><strong>Departure:</strong> <span id="ei-dep">-</span></div>
+                  <div><strong>Deadline:</strong> <span id="ei-deadline">-</span></div>
+                  <div><strong>Cost So Far:</strong> <span id="ei-cost">Rs 0.00</span></div>
+                </div>
+                <div class="inspector-actions">
+                  <button type="button" class="btn btn-accent btn-sm btn-push" id="ei-priority">Priority (VIP)</button>
+                  <button type="button" class="btn btn-stop-big btn-sm btn-push" id="ei-force-leave">Force Leave</button>
+                </div>
+              </div>
+
+              <!-- Event Log -->
+              <div class="event-log-box" id="event-log" aria-label="Simulation Event Log">
+                <div class="event-log-item"><strong>[00:00]</strong> Lab bench initialized. Ready to start simulation.</div>
+              </div>
+            </section>
+
+            <!-- INSTRUMENT PANEL (11 Instruments) -->
+            <section class="sim-panel" id="tour-instruments" aria-label="Instrument Panel">
+              <div class="sim-panel-header">
+                <h2 class="sim-panel-title">Instrument Panel</h2>
+                <span class="inst-sub">Selected for V/A meters: <strong id="inst-selected-cs">CS-1</strong> (click any charger)</span>
+              </div>
+
+              <div class="instrument-grid">
+                <!-- 1 & 8. Transformer Load Gauge + Max-Hold Peak Pointer -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Transformer Load</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Analog load dial with grid limit marker and red max-hold peak pointer." aria-label="Info about Transformer Load Gauge">i</button>
+                  </div>
+                  <canvas class="inst-canvas" id="inst-load-gauge"></canvas>
+                  <div class="inst-readout" id="inst-load-val">0.0 kW</div>
+                  <div class="inst-sub" id="inst-peak-hold-val">Peak Hold: 0.0 kW</div>
+                </div>
+
+                <!-- 2. Digital Wattmeter -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Digital Wattmeter</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="7-segment LCD showing live total EV charging power (kW)." aria-label="Info about Digital Wattmeter">i</button>
+                  </div>
+                  <div class="lcd-screen" id="inst-wattmeter">000.0</div>
+                  <div class="inst-readout">EV Power (kW)</div>
+                  <div class="inst-sub">Active EVs: <span id="inst-active-evs">0</span></div>
+                </div>
+
+                <!-- 3. Mechanical Energy Meter (Odometer) -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Energy Meter (kWh)</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Mechanical rolling-digit odometer of cumulative grid energy delivered." aria-label="Info about Energy Meter">i</button>
+                  </div>
+                  <div class="odometer-box" id="inst-odometer" aria-label="Energy delivered odometer"></div>
+                  <div class="inst-readout" id="inst-energy-val">0.0 kWh</div>
+                  <div class="inst-sub">3-Phase Cumulative</div>
+                </div>
+
+                <!-- 4a. Voltmeter -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Voltmeter (3-&Phi;)</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="415 V line voltage. Dips as V = 415 - 0.02 x overload kW during overload." aria-label="Info about Voltmeter">i</button>
+                  </div>
+                  <canvas class="inst-canvas" id="inst-voltmeter"></canvas>
+                  <div class="inst-readout" id="inst-volt-val">415.0 V</div>
+                  <div class="inst-sub">Nominal 415 V AC</div>
+                </div>
+
+                <!-- 4b. Ammeter -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Ammeter (Charger)</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Selected charger current I = P / (sqrt(3) x V x 0.95)." aria-label="Info about Ammeter">i</button>
+                  </div>
+                  <canvas class="inst-canvas" id="inst-ammeter"></canvas>
+                  <div class="inst-readout" id="inst-amp-val">0.0 A</div>
+                  <div class="inst-sub" id="inst-amp-cs">Charger CS-1</div>
+                </div>
+
+                <!-- 5. Frequency / PF Mini Display -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Grid Freq &amp; PF</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Grid frequency (~50 Hz) and charger power factor (~0.95 PF)." aria-label="Info about Frequency and Power Factor">i</button>
+                  </div>
+                  <div class="freq-pf-grid">
+                    <div class="mini-meter-cell">
+                      <span>Frequency</span>
+                      <strong id="inst-freq-val">50.00 Hz</strong>
+                    </div>
+                    <div class="mini-meter-cell">
+                      <span>Power Factor</span>
+                      <strong id="inst-pf-val">0.95</strong>
+                    </div>
+                  </div>
+                  <div class="inst-sub" style="margin-top:6px;">Nominal 50 Hz / 0.95</div>
+                </div>
+
+                <!-- 6. Tariff Meter -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Tariff Meter</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="24-hour clock face showing active Rs/kWh rate and tariff lamp." aria-label="Info about Tariff Meter">i</button>
+                  </div>
+                  <canvas class="inst-canvas" id="inst-tariff-clock"></canvas>
+                  <div class="inst-readout" id="inst-tariff-val">Rs 4 / kWh</div>
+                  <div class="inst-sub" id="inst-tariff-band">Off-peak</div>
+                </div>
+
+                <!-- 7. Cost Meter -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Cost Meter (Rs)</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Cumulative electricity cost in Rupees." aria-label="Info about Cost Meter">i</button>
+                  </div>
+                  <div class="lcd-screen cost" id="inst-cost-lcd">Rs 0.00</div>
+                  <div class="inst-readout">Cumulative Cost</div>
+                  <div class="inst-sub">Live Billing Counter</div>
+                </div>
+
+                <!-- 9. Transformer Temperature & Life -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Thermal &amp; Life</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Rises above 80% load; turns red >90°C with Thermal Stress and ages life bar." aria-label="Info about Transformer Temperature">i</button>
+                  </div>
+                  <div class="thermal-wrap">
+                    <div class="thermo-tube" aria-label="Transformer temperature thermometer">
+                      <div class="thermo-fill" id="inst-thermo-fill"></div>
+                    </div>
+                    <div class="thermal-details">
+                      <div class="inst-readout" id="inst-temp-val">35.0 &deg;C</div>
+                      <div class="inst-sub">Life: <strong id="inst-life-val">100.0%</strong></div>
+                      <div class="life-track">
+                        <div class="life-fill" id="inst-life-fill"></div>
+                      </div>
+                      <span class="thermal-badge" id="inst-thermal-badge">Normal</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 10. Indicator Lamps Panel -->
+                <div class="inst-card">
+                  <div class="inst-head">
+                    <span class="inst-title">Status Lamps</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Live annunciator LEDs for grid health, queue, and tariff periods." aria-label="Info about Indicator Lamps">i</button>
+                  </div>
+                  <div class="lamps-grid">
+                    <div class="lamp-item"><span class="lamp-led on-green" id="lamp-grid-ok"></span> Grid OK</div>
+                    <div class="lamp-item"><span class="lamp-led" id="lamp-overload"></span> Overload</div>
+                    <div class="lamp-item"><span class="lamp-led" id="lamp-charging"></span> Charging</div>
+                    <div class="lamp-item"><span class="lamp-led" id="lamp-queue"></span> Queue Wait</div>
+                    <div class="lamp-item"><span class="lamp-led" id="lamp-offpeak"></span> Off-peak</div>
+                    <div class="lamp-item"><span class="lamp-led" id="lamp-peak"></span> Peak Tariff</div>
+                  </div>
+                </div>
+
+                <!-- 11. Live Oscilloscope Strip Chart (Last 2h) -->
+                <div class="inst-card wide">
+                  <div class="inst-head">
+                    <span class="inst-title">Oscilloscope Strip Chart (Last 2 Simulated Hours)</span>
+                    <button type="button" class="tooltip-badge" data-tooltip="Real-time scrolling trace of total grid load (kW) over the trailing 2 hours." aria-label="Info about Oscilloscope Strip Chart">i</button>
+                  </div>
+                  <canvas class="inst-canvas tall" id="inst-oscilloscope"></canvas>
+                </div>
+              </div>
+            </section>
+
+            <!-- 24-Hour Line Chart -->
+            <section class="sim-panel" aria-label="Grid Load Profile Chart">
+              <div class="sim-panel-header">
+                <h2 class="sim-panel-title">24-Hour Grid Load Profile (kW vs Time)</h2>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas class="sim-chart-canvas" id="sim-chart-canvas" aria-label="Line chart comparing base load, EV total load, and grid limit over 24 hours"></canvas>
+                <div class="chart-tooltip" id="chart-tooltip"></div>
+              </div>
+              <div class="canvas-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#7f8c8d;"></span> Base Load</span>
+                <span class="legend-item" id="legend-live"><span class="legend-swatch" style="background:#f26b0f;"></span> Total Load (Current Mode)</span>
+                <span class="legend-item" id="legend-compare" style="display:none;">
+                  <span class="legend-swatch" style="background:#f26b0f;"></span> Uncoordinated &nbsp;
+                  <span class="legend-swatch" style="background:#3a8fc4;"></span> Optimized
+                </span>
+                <span class="legend-item"><span class="legend-swatch dashed"></span> Grid Limit</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:rgba(46,133,64,0.25);height:10px;"></span> Off-peak ToU</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:rgba(201,42,42,0.25);height:10px;"></span> Peak ToU</span>
+              </div>
+            </section>
+
+            <!-- Metric Cards & Observation -->
+            <section class="sim-panel" aria-label="Performance Metrics">
+              <div class="sim-panel-header">
+                <h2 class="sim-panel-title">Performance Metrics</h2>
+              </div>
+              <div class="metrics-grid">
+                <div class="metric-card" id="card-peak">
+                  <div class="metric-label">Peak Load</div>
+                  <div class="metric-value" id="m-peak">0.0 kW</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">Average Load</div>
+                  <div class="metric-value" id="m-avg">0.0 kW</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">Peak-to-Average (PAR)</div>
+                  <div class="metric-value" id="m-par">0.00</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">Total Energy Delivered</div>
+                  <div class="metric-value" id="m-energy">0.0 kWh</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">Total Charging Cost</div>
+                  <div class="metric-value" id="m-cost">Rs 0</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">Avg Waiting Time</div>
+                  <div class="metric-value" id="m-wait">0.0 min</div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">EVs Fully Charged</div>
+                  <div class="metric-value" id="m-charged">0 / 20</div>
+                </div>
+                <div class="metric-card" id="card-overload">
+                  <div class="metric-label">Overload Duration</div>
+                  <div class="metric-value" id="m-overload">0.00 hrs</div>
+                </div>
+              </div>
+
+              <div class="observation-box" id="sim-observation">
+                Press "START" or "Step" to run the 24-hour simulation, or click "Compare Both Modes" for an instant side-by-side analysis.
+              </div>
+            </section>
+
+            <!-- Comparison Table (shown after Compare Both Modes) -->
+            <section class="sim-panel" id="compare-panel" aria-label="Mode Comparison Table" hidden>
+              <div class="sim-panel-header">
+                <h2 class="sim-panel-title">Uncoordinated vs Optimized Comparison</h2>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Uncoordinated</th>
+                      <th>Optimized</th>
+                      <th>Improvement %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compare-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- FULL-WIDTH SECTION: Scheduler Timeline (toggled via Show Smart Scheduler) -->
+        <section class="sim-panel sim-full-section" id="scheduler-panel" aria-label="Scheduler Timeline" hidden>
+          <div class="sim-panel-header">
+            <h2 class="sim-panel-title">Scheduler Timeline (Gantt View)</h2>
+            <span class="inst-sub" id="gantt-hint">Switch to Optimized mode to drag charging blocks across time slots and test load shifting.</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas class="gantt-canvas" id="gantt-canvas" aria-label="Gantt timeline of charger allocations over 24 hours"></canvas>
+          </div>
+          <div class="canvas-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#2e8540;height:10px;"></span> Off-peak block</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#3a8fc4;height:10px;"></span> Normal tariff block</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#f26b0f;height:10px;"></span> Peak tariff block</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#c92a2a;height:10px;"></span> Grid Limit Violation</span>
+          </div>
+        </section>
+
+        <!-- FULL-WIDTH SECTION: Lab Notebook -->
+        <section class="sim-panel sim-full-section" id="tour-notebook" aria-label="Lab Notebook">
+          <div class="sim-panel-header">
+            <h2 class="sim-panel-title">Lab Notebook</h2>
+            <span class="inst-sub">Recorded snapshots: <strong id="nb-count">0</strong> / 20</span>
+          </div>
+          <div class="notebook-actions">
+            <button type="button" class="btn btn-accent btn-sm btn-push" id="btn-record-reading">Record Reading</button>
+            <button type="button" class="btn btn-outline btn-sm btn-push" id="btn-nb-clear">Clear Notebook</button>
+            <button type="button" class="btn btn-outline btn-sm btn-push" id="btn-nb-csv">Download Notebook CSV</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Time</th>
+                  <th>Mode</th>
+                  <th>EVs</th>
+                  <th>Chargers</th>
+                  <th>Limit (kW)</th>
+                  <th>Peak (kW)</th>
+                  <th>Avg (kW)</th>
+                  <th>Cost (Rs)</th>
+                  <th>Volt (V)</th>
+                  <th>Curr (A)</th>
+                  <th>Temp (&deg;C)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="notebook-table-body">
+                <tr><td colspan="13" style="text-align:center;color:#777;">No readings recorded yet. Run the simulation and click "Record Reading".</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- FULL-WIDTH SECTION: Results -->
+        <section class="sim-panel sim-full-section" id="results-panel" aria-label="Results">
+          <div class="sim-panel-header">
+            <h2 class="sim-panel-title">Results</h2>
+          </div>
+          <div class="results-layout">
+            <div>
+              <div class="observation-box" id="results-summary" style="margin-top:0;">
+                Record at least one Uncoordinated and one Optimized reading in the Lab Notebook above to generate automatic comparative conclusions.
+              </div>
+            </div>
+            <div>
+              <canvas class="results-chart-canvas" id="results-chart-canvas" aria-label="Mini bar chart of Peak Load from recorded Lab Notebook readings"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- FULL-WIDTH SECTION: Hourly Readings Table -->
+        <section class="sim-panel sim-full-section" aria-label="Hourly Simulation Readings">
+          <div class="sim-panel-header">
+            <h2 class="sim-panel-title">Hourly Readings Table</h2>
+          </div>
+          <div class="table-scroll readings-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Base Load (kW)</th>
+                  <th>EV Load (kW)</th>
+                  <th>Total Load (kW)</th>
+                  <th>Active EVs</th>
+                  <th>Queue</th>
+                  <th>Tariff</th>
+                  <th>Cost</th>
+                </tr>
+              </thead>
+              <tbody id="readings-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Mobile Sticky Action Bar -->
+        <div class="mobile-sticky-bar" aria-label="Quick Mobile Controls">
+          <button type="button" class="btn btn-start-big btn-push" id="mob-start">START</button>
+          <button type="button" class="btn btn-outline btn-push" id="mob-pause" disabled>Pause</button>
+          <button type="button" class="btn btn-stop-big btn-push" id="mob-stop">STOP</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 5-Step Guided Tour Overlay -->
+  <div class="tour-overlay" id="tour-overlay" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div class="tour-modal">
+      <div class="tour-step-badge" id="tour-step-badge">Step 1 of 5</div>
+      <h3 id="tour-title">Experiment Setup &amp; Physical Controls</h3>
+      <p id="tour-desc">Use the Main Breaker, rotary knobs, big START/STOP buttons, presets, or What-If predictor on the left panel to configure the charging station.</p>
+      <div class="quiz-actions" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" id="tour-skip">Skip</button>
+        <button type="button" class="btn btn-accent btn-sm" id="tour-next">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-title">EV Charging Station Scheduling and Grid Loading Optimization</p>
+        <p class="footer-dev">Developed by: [Your Name], [Your College/Department] &middot; &copy; <span id="footer-year">2026</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer Links">
+        <a href="index.html">Home</a>
+        <a href="references.html">References</a>
+        <a href="feedback.html">Feedback</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/simulation.js"></script>
+</body>
+</html>

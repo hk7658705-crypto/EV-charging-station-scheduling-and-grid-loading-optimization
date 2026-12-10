@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Posttest | EV Charging Station Scheduling and Grid Loading Optimization</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="assets/images/logo.svg" alt="EV Charging Virtual Lab Logo">
+        <div class="brand-text">
+          <span class="brand-title">EV Charging Station Scheduling and Grid Loading Optimization</span>
+          <span class="brand-subtitle">Virtual Laboratory Experiment</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <span class="crumb-item">Energy Systems</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Electric Vehicles</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Experiments</span>
+    </nav>
+  </div>
+
+  <div class="page-wrapper">
+    <aside class="sidebar" id="sidebar" aria-label="Experiment Navigation">
+      <div class="sidebar-header-mobile">
+        <span>Experiment Sections</span>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">&times;</button>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="index.html">Aim</a></li>
+          <li><a href="theory.html">Theory</a></li>
+          <li><a href="pretest.html">Pretest</a></li>
+          <li><a href="procedure.html">Procedure</a></li>
+          <li><a href="simulation.html">Simulation</a></li>
+          <li><a href="posttest.html" class="active" aria-current="page">Posttest</a></li>
+          <li><a href="references.html">References</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <main class="main-content" id="main-content">
+      <div class="page-title-bar">
+        <h1 class="page-title">Posttest</h1>
+      </div>
+
+      <div class="content-body">
+        <p>Test your understanding after completing the simulation experiment.</p>
+        <div id="quiz-root"></div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-title">EV Charging Station Scheduling and Grid Loading Optimization</p>
+        <p class="footer-dev">Developed by: [Your Name], [Your College/Department] &middot; &copy; <span id="footer-year">2026</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer Links">
+        <a href="index.html">Home</a>
+        <a href="references.html">References</a>
+        <a href="feedback.html">Feedback</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    window.QUIZ_DATA = [
+      {
+        question: "In the simulation, optimized scheduling mainly helps to:",
+        options: [
+          "Increase peak load",
+          "Reduce peak load and cost while charging all EVs",
+          "Remove the need for chargers",
+          "Increase EV battery size"
+        ],
+        correctIndex: 1,
+        explanation: "The EDF cost-aware optimizer keeps total load within the transformer limit and shifts charging to cheaper off-peak slots."
+      },
+      {
+        question: "If the number of EVs increases while the grid limit stays the same, uncoordinated charging will most likely:",
+        options: [
+          "Reduce overload",
+          "Increase the chance of exceeding the grid limit",
+          "Have no effect",
+          "Make the tariff flat"
+        ],
+        correctIndex: 1,
+        explanation: "More EVs charging simultaneously without coordination produce a higher combined peak load, increasing overload risk."
+      },
+      {
+        question: "The Peak-to-Average Ratio (PAR) is calculated as:",
+        options: [
+          "Average load / Peak load",
+          "Peak load / Average load",
+          "Peak load x Average load",
+          "Peak load - Average load"
+        ],
+        correctIndex: 1,
+        explanation: "PAR = P_peak / P_average. A lower PAR (closer to 1) means a smoother, more balanced grid demand profile."
+      },
+      {
+        question: "With a time-of-use tariff, the optimizer shifts most charging to:",
+        options: [
+          "18:00-22:00",
+          "Noon",
+          "Off-peak night hours",
+          "Random times"
+        ],
+        correctIndex: 2,
+        explanation: "Under ToU pricing, off-peak night hours (22:00-06:00) have the lowest tariff (Rs 4/kWh) and lowest base load."
+      },
+      {
+        question: "Increasing the number of chargers in uncoordinated mode will generally:",
+        options: [
+          "Reduce waiting time but may increase peak load",
+          "Increase waiting time",
+          "Reduce energy delivered",
+          "Reduce cost to zero"
+        ],
+        correctIndex: 0,
+        explanation: "More chargers allow more EVs to plug in immediately (shorter queue), but simultaneous full-power charging can raise peak load."
+      },
+      {
+        question: "What happens to the transformer temperature and equipment life during sustained overloading?",
+        options: [
+          "Temperature drops and transformer life increases",
+          "Temperature rises sharply, causing thermal stress and faster insulation aging",
+          "Voltage increases and losses become zero",
+          "Queue waiting time becomes negative"
+        ],
+        correctIndex: 1,
+        explanation: "Overloading causes winding and oil temperatures to rise above rated limits, accelerating insulation degradation and reducing transformer life."
+      },
+      {
+        question: "During a midday Solar Boost event (-40 kW net base load between 10:00 and 16:00), how does the smart scheduler respond?",
+        options: [
+          "It disconnects all chargers until midnight",
+          "It sees lower net load during midday and can utilize the extra grid headroom",
+          "It doubles the peak tariff rate",
+          "It forces all EVs to discharge to the grid"
+        ],
+        correctIndex: 1,
+        explanation: "Because the cost-aware optimizer prefers slots with the lowest tariff and lowest current load, reduced midday net load creates spare headroom for charging."
+      },
+      {
+        question: "If a 40 kWh EV arrives at 30% SoC and needs to reach 90% SoC, how much energy must be stored in the battery?",
+        options: [
+          "12 kWh",
+          "24 kWh",
+          "36 kWh",
+          "40 kWh"
+        ],
+        correctIndex: 1,
+        explanation: "E = C x (SoC_target - SoC_initial) = 40 x (0.90 - 0.30) = 40 x 0.60 = 24 kWh."
+      },
+      {
+        question: "Why does optimized scheduling sometimes charge an EV at partial power instead of full charger power?",
+        options: [
+          "To keep total grid load (base + EV) at or below the transformer limit",
+          "Because the battery voltage is always 0 V",
+          "To deliberately increase waiting time",
+          "Because flat tariffs forbid full-power charging"
+        ],
+        correctIndex: 0,
+        explanation: "When remaining grid headroom in a slot is less than full charger power, partial-power allocation ensures P_total(t) <= P_grid_limit."
+      },
+      {
+        question: "Which observation best confirms successful valley filling in the 24-hour load profile chart?",
+        options: [
+          "A sharp spike above the red dashed limit line at 19:00",
+          "A flatter load curve with EV charging shifted into overnight low-load hours and a lower PAR",
+          "Zero energy delivered to all EVs",
+          "Identical peak load to uncoordinated charging at 18:30"
+        ],
+        correctIndex: 1,
+        explanation: "Valley filling utilizes off-peak overnight capacity, smoothing the daily demand profile and reducing the Peak-to-Average Ratio (PAR)."
+      }
+    ];
+  </script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/quiz.js"></script>
+</body>
+</html>

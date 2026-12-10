@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Procedure | EV Charging Station Scheduling and Grid Loading Optimization</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="assets/images/logo.svg" alt="EV Charging Virtual Lab Logo">
+        <div class="brand-text">
+          <span class="brand-title">EV Charging Station Scheduling and Grid Loading Optimization</span>
+          <span class="brand-subtitle">Virtual Laboratory Experiment</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <span class="crumb-item">Energy Systems</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Electric Vehicles</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Experiments</span>
+    </nav>
+  </div>
+
+  <div class="page-wrapper">
+    <aside class="sidebar" id="sidebar" aria-label="Experiment Navigation">
+      <div class="sidebar-header-mobile">
+        <span>Experiment Sections</span>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">&times;</button>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="index.html">Aim</a></li>
+          <li><a href="theory.html">Theory</a></li>
+          <li><a href="pretest.html">Pretest</a></li>
+          <li><a href="procedure.html" class="active" aria-current="page">Procedure</a></li>
+          <li><a href="simulation.html">Simulation</a></li>
+          <li><a href="posttest.html">Posttest</a></li>
+          <li><a href="references.html">References</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <main class="main-content" id="main-content">
+      <div class="page-title-bar">
+        <h1 class="page-title">Procedure</h1>
+      </div>
+
+      <div class="content-body">
+        <h2>Step-by-Step Instructions</h2>
+        <ol>
+          <li>Go to the <a href="simulation.html">Simulation</a> tab.</li>
+          <li>Set the <strong>Number of EVs</strong> (5&ndash;50) using the slider.</li>
+          <li>Set the <strong>Number of Chargers</strong> (1&ndash;10) and the <strong>Charger Power</strong> (kW).</li>
+          <li>Select the <strong>Arrival Pattern</strong>: Morning Peak, Evening Peak, or Random.</li>
+          <li>Set the <strong>Grid / Transformer Limit</strong> (kW).</li>
+          <li>Select the <strong>Tariff Type</strong>: Flat or Time-of-Use.</li>
+          <li>Select the <strong>Scheduling Mode</strong>: Uncoordinated or Optimized.</li>
+          <li>Click <strong>Start</strong> to run the 24-hour simulation. Use <strong>Pause</strong>, <strong>Step</strong>, and the <strong>Speed</strong> control as needed.</li>
+          <li>Watch the animation: EVs arrive, queue, plug in, and their battery bars fill. The power-flow lines change colour as the load approaches the limit.</li>
+          <li>Observe the live graph, metric cards, and readings table.</li>
+          <li>Click <strong>Compare Both Modes</strong> to see Uncoordinated vs Optimized results side by side.</li>
+          <li>Change any parameter while running and observe the instant response.</li>
+          <li>Download the readings as CSV and note your observations.</li>
+          <li>Press <strong>Reset</strong> to try another scenario, then attempt the <a href="posttest.html">Posttest</a>.</li>
+        </ol>
+
+        <h2>Control Description</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Control Name</th>
+                <th>What It Does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Number of EVs (5&ndash;50)</strong></td>
+                <td>Sets the total number of electric vehicles arriving over the 24-hour period and regenerates the reproducible arrival scenario.</td>
+              </tr>
+              <tr>
+                <td><strong>Number of Chargers (1&ndash;10)</strong></td>
+                <td>Sets how many charging points are available at the station. Excess arriving EVs wait in a FIFO queue.</td>
+              </tr>
+              <tr>
+                <td><strong>Charger Power (7 / 11 / 22 kW)</strong></td>
+                <td>Caps the maximum power delivered by each individual charger to an EV.</td>
+              </tr>
+              <tr>
+                <td><strong>Arrival Pattern</strong></td>
+                <td>Selects when EVs arrive: Morning Peak (~08:30), Evening Peak (~18:30), or Random across the day.</td>
+              </tr>
+              <tr>
+                <td><strong>Grid / Transformer Limit (150&ndash;500 kW)</strong></td>
+                <td>Defines the safe transformer capacity limit. Optimized mode respects this ceiling; uncoordinated mode may exceed it.</td>
+              </tr>
+              <tr>
+                <td><strong>Tariff Type</strong></td>
+                <td>Switches between Flat rate (Rs 6/kWh) and Time-of-Use rates (Rs 4 Off-peak, Rs 6 Normal, Rs 9 Peak).</td>
+              </tr>
+              <tr>
+                <td><strong>Scheduling Mode</strong></td>
+                <td>Toggles between Uncoordinated (immediate full-power charging) and Optimized (EDF cost-aware scheduling).</td>
+              </tr>
+              <tr>
+                <td><strong>Simulation Speed (1x&ndash;10x)</strong></td>
+                <td>Controls how quickly the 24-hour simulation advances across the 96 15-minute time slots.</td>
+              </tr>
+              <tr>
+                <td><strong>Start / Pause / Step / Reset</strong></td>
+                <td>Controls simulation playback; Step advances exactly one 15-minute interval at a time.</td>
+              </tr>
+              <tr>
+                <td><strong>Compare Both Modes</strong></td>
+                <td>Runs both Uncoordinated and Optimized modes on the identical EV scenario and displays side-by-side curves and improvement percentages.</td>
+              </tr>
+              <tr>
+                <td><strong>Download CSV</strong></td>
+                <td>Exports the hourly simulation readings table as a CSV file for offline analysis and lab reports.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-title">EV Charging Station Scheduling and Grid Loading Optimization</p>
+        <p class="footer-dev">Developed by: [Your Name], [Your College/Department] &middot; &copy; <span id="footer-year">2026</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer Links">
+        <a href="index.html">Home</a>
+        <a href="references.html">References</a>
+        <a href="feedback.html">Feedback</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

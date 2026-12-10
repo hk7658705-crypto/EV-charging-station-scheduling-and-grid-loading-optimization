@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theory | EV Charging Station Scheduling and Grid Loading Optimization</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="assets/images/logo.svg" alt="EV Charging Virtual Lab Logo">
+        <div class="brand-text">
+          <span class="brand-title">EV Charging Station Scheduling and Grid Loading Optimization</span>
+          <span class="brand-subtitle">Virtual Laboratory Experiment</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <span class="crumb-item">Energy Systems</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Electric Vehicles</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Experiments</span>
+    </nav>
+  </div>
+
+  <div class="page-wrapper">
+    <aside class="sidebar" id="sidebar" aria-label="Experiment Navigation">
+      <div class="sidebar-header-mobile">
+        <span>Experiment Sections</span>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">&times;</button>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="index.html">Aim</a></li>
+          <li><a href="theory.html" class="active" aria-current="page">Theory</a></li>
+          <li><a href="pretest.html">Pretest</a></li>
+          <li><a href="procedure.html">Procedure</a></li>
+          <li><a href="simulation.html">Simulation</a></li>
+          <li><a href="posttest.html">Posttest</a></li>
+          <li><a href="references.html">References</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <main class="main-content" id="main-content">
+      <div class="page-title-bar">
+        <h1 class="page-title">Theory</h1>
+      </div>
+
+      <div class="content-body">
+        <h2>1. Introduction</h2>
+        <p>
+          EV adoption is growing quickly. When many EVs charge at the same time, usually in the evening when household demand is already high, the load on the distribution transformer rises sharply. This causes overloading, voltage drops, higher losses and reduced equipment life. Smart scheduling shifts charging to times when the grid has spare capacity.
+        </p>
+
+        <h2>2. Key Terms</h2>
+        <dl class="definition-list">
+          <dt>Charging station</dt>
+          <dd>A facility equipped with one or more electric vehicle supply units (chargers) connected to the local power distribution grid.</dd>
+
+          <dt>Charger power (kW)</dt>
+          <dd>The maximum electrical power rate at which a charger can supply energy to an EV (e.g., 7 kW, 11 kW, or 22 kW).</dd>
+
+          <dt>State of Charge (SoC)</dt>
+          <dd>The percentage of battery capacity currently stored in an EV battery, ranging from 0% (empty) to 100% (full).</dd>
+
+          <dt>Base load (non-EV demand)</dt>
+          <dd>The existing electrical demand from residential, commercial, and municipal loads connected to the same transformer.</dd>
+
+          <dt>Grid / Transformer limit</dt>
+          <dd>The maximum safe continuous power capacity (in kW) that the distribution transformer and feeder can deliver without overheating or tripping.</dd>
+
+          <dt>Peak load</dt>
+          <dd>The highest total power demand recorded over the 24-hour period.</dd>
+
+          <dt>Valley</dt>
+          <dd>A low-demand period on the grid load curve, typically occurring late at night and early morning when spare capacity is high.</dd>
+
+          <dt>Time-of-Use (ToU) tariff</dt>
+          <dd>A dynamic electricity pricing structure where energy rates vary by time of day (cheaper during off-peak hours and costlier during peak hours).</dd>
+
+          <dt>Peak shaving</dt>
+          <dd>Reducing or capping electrical demand during peak hours to prevent transformer overload and reduce high-tariff energy consumption.</dd>
+
+          <dt>Valley filling</dt>
+          <dd>Shifting flexible loads, such as EV charging, into low-demand off-peak periods to flatten the overall load profile.</dd>
+        </dl>
+
+        <h2>3. Uncoordinated Charging</h2>
+        <p>
+          In uncoordinated charging, each EV starts charging as soon as it plugs into a free charger, at full power, until its target SoC is reached or it departs. Because many commuters return and plug in during the evening, their charging demand stacks directly on top of the evening household peak, creating a sharp total peak that can exceed the grid transformer limit.
+        </p>
+
+        <h2>4. Scheduled / Optimized Charging</h2>
+        <p>
+          In scheduled (optimized) charging, the scheduler knows each plugged-in EV's arrival time, departure time, and required energy. It allocates charging to the cheapest and least-loaded time slots so that: (a) every EV reaches its target SoC before departure wherever feasible, (b) total load never exceeds the grid limit, and (c) charging cost and peak load are minimized. This experiment uses the <strong>Earliest Deadline First (EDF)</strong> rule combined with cost-aware, lowest-load slot selection.
+        </p>
+
+        <h2>5. Mathematical Formulations</h2>
+        <div class="formula-grid">
+          <div class="formula-card">
+            <div class="formula-label">Energy Required by EV i</div>
+            <div class="formula-math">E<sub>i</sub> = C<sub>i</sub> &times; (SoC<sub>target</sub> &minus; SoC<sub>initial</sub>)</div>
+            <div class="formula-note">Where C<sub>i</sub> is battery capacity (kWh) and SoC values are in decimal form.</div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-label">Charging Time</div>
+            <div class="formula-math">t<sub>i</sub> = E<sub>i</sub> / (P &times; &eta;)</div>
+            <div class="formula-note">Where P is charger power (kW) and &eta; = 0.92 is charging efficiency.</div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-label">Total Grid Load at Time t</div>
+            <div class="formula-math">P<sub>total</sub>(t) = P<sub>base</sub>(t) + &sum;<sub>j</sub> P<sub>ev,j</sub>(t)</div>
+            <div class="formula-note">Summed over all active chargers j at time slot t.</div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-label">Transformer Capacity Constraint</div>
+            <div class="formula-math">P<sub>total</sub>(t) &le; P<sub>grid_limit</sub></div>
+            <div class="formula-note">Enforced across every time slot in optimized scheduling.</div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-label">Total Charging Cost</div>
+            <div class="formula-math">Cost = &sum;<sub>t</sub> [ P<sub>ev</sub>(t) &times; Tariff(t) &times; &Delta;t ]</div>
+            <div class="formula-note">Where &Delta;t = 0.25 h (15-minute slot duration).</div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-label">Peak-to-Average Ratio (PAR)</div>
+            <div class="formula-math">PAR = P<sub>peak</sub> / P<sub>average</sub></div>
+            <div class="formula-note">Values closer to 1.0 indicate a flatter, well-balanced load curve.</div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-label">Peak Reduction (%)</div>
+            <div class="formula-math">Peak Reduction (%) = [(Peak<sub>uncoord</sub> &minus; Peak<sub>opt</sub>) / Peak<sub>uncoord</sub>] &times; 100</div>
+            <div class="formula-note">Measures percentage peak demand saved via scheduling.</div>
+          </div>
+        </div>
+
+        <h2>6. Time-of-Use Tariff Schedule</h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tariff Period</th>
+                <th>Time Window</th>
+                <th>Time-of-Use Rate (Rs/kWh)</th>
+                <th>Flat Tariff Option (Rs/kWh)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Off-peak</strong></td>
+                <td>22:00 &ndash; 06:00</td>
+                <td>Rs 4 / kWh</td>
+                <td>Rs 6 / kWh</td>
+              </tr>
+              <tr>
+                <td><strong>Normal</strong></td>
+                <td>06:00 &ndash; 18:00</td>
+                <td>Rs 6 / kWh</td>
+                <td>Rs 6 / kWh</td>
+              </tr>
+              <tr>
+                <td><strong>Peak</strong></td>
+                <td>18:00 &ndash; 22:00</td>
+                <td>Rs 9 / kWh</td>
+                <td>Rs 6 / kWh</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>7. Benefits of Smart Scheduling</h2>
+        <ul>
+          <li>Lower peak load on distribution feeders and substations.</li>
+          <li>Lower electricity cost for EV owners and charging operators.</li>
+          <li>Extended distribution transformer insulation and equipment life.</li>
+          <li>Better integration with renewable generation and off-peak energy surplus.</li>
+          <li>Deferred costly grid infrastructure upgrades.</li>
+        </ul>
+
+        <h2>8. System Architecture Diagram</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 220" width="760" height="220" role="img" aria-label="Grid to Transformer feeding Homes Base Load and EV Charging Station">
+            <!-- Grid Box -->
+            <rect x="16" y="65" width="115" height="62" rx="6" fill="#f4f9fd" stroke="#3a8fc4" stroke-width="2"/>
+            <text x="73" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#3b5a7a">Power Grid</text>
+            <text x="73" y="112" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#555555">11 kV Feeder</text>
+
+            <!-- Line Grid -> Transformer -->
+            <line x1="131" y1="96" x2="185" y2="96" stroke="#3a8fc4" stroke-width="3"/>
+            <polygon points="185,90 197,96 185,102" fill="#3a8fc4"/>
+
+            <!-- Transformer Box -->
+            <rect x="197" y="58" width="140" height="76" rx="6" fill="#fff8f2" stroke="#f26b0f" stroke-width="2"/>
+            <circle cx="255" cy="83" r="10" fill="none" stroke="#f26b0f" stroke-width="2"/>
+            <circle cx="271" cy="83" r="10" fill="none" stroke="#f26b0f" stroke-width="2"/>
+            <text x="267" y="110" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#222222">Transformer</text>
+            <text x="267" y="126" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#555555">Limit: P_grid_limit</text>
+
+            <!-- Branch 1: To Homes (Base Load) -->
+            <path d="M337 82 L390 82 L390 42 L445 42" fill="none" stroke="#7f8c8d" stroke-width="2.5"/>
+            <polygon points="445,36 457,42 445,48" fill="#7f8c8d"/>
+            <rect x="457" y="14" width="160" height="54" rx="6" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="2"/>
+            <text x="537" y="38" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#222222">Homes (Base Load)</text>
+            <text x="537" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#555555">P_base(t) kW</text>
+
+            <!-- Branch 2: To Charging Station -->
+            <path d="M337 110 L390 110 L390 150 L445 150" fill="none" stroke="#3a8fc4" stroke-width="3"/>
+            <polygon points="445,144 457,150 445,156" fill="#3a8fc4"/>
+            <rect x="457" y="116" width="150" height="68" rx="6" fill="#f4f9fd" stroke="#3a8fc4" stroke-width="2"/>
+            <text x="532" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#3b5a7a">Charging Station</text>
+            <text x="532" y="164" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#555555">EDF Scheduler &amp; Chargers</text>
+
+            <!-- Line Charging Station -> EVs -->
+            <line x1="607" y1="150" x2="648" y2="150" stroke="#2e8540" stroke-width="3"/>
+            <polygon points="648,144 660,150 648,156" fill="#2e8540"/>
+
+            <!-- EVs Box -->
+            <rect x="660" y="116" width="86" height="68" rx="6" fill="#edf7ed" stroke="#2e8540" stroke-width="2"/>
+            <text x="703" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#1b5e20">EVs</text>
+            <text x="703" y="165" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#2e8540">P_ev(t) kW</text>
+          </svg>
+          <p class="diagram-caption">Figure 1: Power flow from the Grid through the Distribution Transformer, branching to Residential Base Load and the EV Charging Station.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-title">EV Charging Station Scheduling and Grid Loading Optimization</p>
+        <p class="footer-dev">Developed by: [Your Name], [Your College/Department] &middot; &copy; <span id="footer-year">2026</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer Links">
+        <a href="index.html">Home</a>
+        <a href="references.html">References</a>
+        <a href="feedback.html">Feedback</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

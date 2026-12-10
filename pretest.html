@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pretest | EV Charging Station Scheduling and Grid Loading Optimization</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+      <a class="brand-link" href="index.html">
+        <img class="brand-logo" src="assets/images/logo.svg" alt="EV Charging Virtual Lab Logo">
+        <div class="brand-text">
+          <span class="brand-title">EV Charging Station Scheduling and Grid Loading Optimization</span>
+          <span class="brand-subtitle">Virtual Laboratory Experiment</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <div class="breadcrumb-bar">
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <span class="crumb-item">Energy Systems</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Electric Vehicles</span>
+      <span class="crumb-sep" aria-hidden="true">&gt;</span>
+      <span class="crumb-item">Experiments</span>
+    </nav>
+  </div>
+
+  <div class="page-wrapper">
+    <aside class="sidebar" id="sidebar" aria-label="Experiment Navigation">
+      <div class="sidebar-header-mobile">
+        <span>Experiment Sections</span>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">&times;</button>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="index.html">Aim</a></li>
+          <li><a href="theory.html">Theory</a></li>
+          <li><a href="pretest.html" class="active" aria-current="page">Pretest</a></li>
+          <li><a href="procedure.html">Procedure</a></li>
+          <li><a href="simulation.html">Simulation</a></li>
+          <li><a href="posttest.html">Posttest</a></li>
+          <li><a href="references.html">References</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <main class="main-content" id="main-content">
+      <div class="page-title-bar">
+        <h1 class="page-title">Pretest</h1>
+      </div>
+
+      <div class="content-body">
+        <p>Answer the following 5 multiple-choice questions to check your understanding before running the simulation.</p>
+        <div id="quiz-root"></div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-title">EV Charging Station Scheduling and Grid Loading Optimization</p>
+        <p class="footer-dev">Developed by: [Your Name], [Your College/Department] &middot; &copy; <span id="footer-year">2026</span></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer Links">
+        <a href="index.html">Home</a>
+        <a href="references.html">References</a>
+        <a href="feedback.html">Feedback</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    window.QUIZ_DATA = [
+      {
+        question: "What happens when many EVs start charging at the same time during evening peak hours?",
+        options: [
+          "Grid load decreases",
+          "Grid load rises sharply and may overload the transformer",
+          "Electricity tariff becomes zero",
+          "EVs charge slower in all cases"
+        ],
+        correctIndex: 1,
+        explanation: "Simultaneous evening charging stacks on top of residential peak demand, sharply raising total grid load and risking transformer overload."
+      },
+      {
+        question: "The state of charge (SoC) of an EV battery represents:",
+        options: [
+          "Battery voltage only",
+          "Battery temperature",
+          "The percentage of battery capacity currently stored",
+          "Charger efficiency"
+        ],
+        correctIndex: 2,
+        explanation: "State of Charge (SoC) indicates how much usable energy is currently stored in the battery as a percentage of its total capacity."
+      },
+      {
+        question: "Valley filling means:",
+        options: [
+          "Reducing demand at peak hours",
+          "Shifting load to low-demand periods",
+          "Increasing the tariff",
+          "Disconnecting chargers"
+        ],
+        correctIndex: 1,
+        explanation: "Valley filling schedules flexible loads into low-demand (valley) periods, typically late at night, to utilize spare grid capacity."
+      },
+      {
+        question: "Which tariff encourages users to charge at night?",
+        options: [
+          "Flat tariff",
+          "Time-of-use tariff with cheaper off-peak rates",
+          "Fixed-demand charge",
+          "None of these"
+        ],
+        correctIndex: 1,
+        explanation: "A Time-of-Use (ToU) tariff lowers electricity prices during off-peak night hours, motivating users and schedulers to shift charging there."
+      },
+      {
+        question: "Uncoordinated charging means:",
+        options: [
+          "EVs are scheduled by an optimizer",
+          "EVs start charging immediately upon plugging in",
+          "EVs charge only at night",
+          "EVs never charge together"
+        ],
+        correctIndex: 1,
+        explanation: "In uncoordinated charging, each vehicle draws full power as soon as it connects without considering grid limits or tariffs."
+      },
+      {
+        question: "What does the distribution transformer limit (kW) represent?",
+        options: [
+          "The maximum speed of an EV on the road",
+          "The safe continuous power capacity the transformer can supply without overloading",
+          "The minimum energy stored in an EV battery",
+          "The number of parking bays at a charging station"
+        ],
+        correctIndex: 1,
+        explanation: "The transformer limit defines the safe continuous power threshold; exceeding it causes thermal stress, voltage drop, and reduced equipment life."
+      },
+      {
+        question: "Peak shaving refers to:",
+        options: [
+          "Increasing charging power during peak evening hours",
+          "Reducing or capping demand during peak hours to avoid grid overload",
+          "Turning off all residential base loads",
+          "Charging every EV battery to 100% at noon"
+        ],
+        correctIndex: 1,
+        explanation: "Peak shaving limits or shifts controllable loads away from peak demand hours to keep total load within grid capacity."
+      },
+      {
+        question: "If charger efficiency is 0.92 (92%), what happens to the remaining 8% of grid energy drawn?",
+        options: [
+          "It is lost mainly as heat in power conversion and battery internal resistance",
+          "It is returned to the grid automatically",
+          "It doubles the EV battery capacity",
+          "It reduces the electricity tariff"
+        ],
+        correctIndex: 0,
+        explanation: "Power electronics and battery charging incur conversion losses, so grid energy drawn equals battery energy divided by efficiency (E / 0.92)."
+      },
+      {
+        question: "Which scheduling rule prioritizes vehicles that must depart soonest?",
+        options: [
+          "Last In First Out (LIFO)",
+          "Random selection",
+          "Earliest Deadline First (EDF)",
+          "Highest initial SoC first"
+        ],
+        correctIndex: 2,
+        explanation: "Earliest Deadline First (EDF) allocates charging slots to EVs with the earliest departure time so deadlines are met."
+      },
+      {
+        question: "In a three-phase 415 V EV charger, when total transformer load exceeds its rated limit, the grid voltage typically:",
+        options: [
+          "Rises sharply above 500 V",
+          "Experiences a voltage drop (dip) due to higher feeder current",
+          "Becomes DC voltage",
+          "Always stays constant at 0 V"
+        ],
+        correctIndex: 1,
+        explanation: "Higher current flow during overloading increases resistive and reactive voltage drops across the feeder and transformer, lowering terminal voltage."
+      }
+    ];
+  </script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/quiz.js"></script>
+</body>
+</html>
